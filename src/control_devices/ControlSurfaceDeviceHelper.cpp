@@ -92,11 +92,6 @@ gp_Pnt calc_hinge_point(
 
         double hingeXsi = hinge_point.GetHingeXsi();
         double relHingeHeight = hinge_point.GetHingeRelHeight();
-        if (relHingeHeight < 0. || 1. < relHingeHeight) {
-            LOG(ERROR) << "The " << innerOuter << "HingeHeight is not between 0. and 1.";
-            throw CTiglError("The " + innerOuter +
-                             "HingeHeight is not between 0. and 1. in CCPACSLeadingEdgeDevice::buildHingePoints.");
-        }
         if (hingeXsi < 0. || 1. < hingeXsi) {
             LOG(ERROR) << "The " << innerOuter << "HingeXsi is not between 0. and 1.";
             throw CTiglError("The " + innerOuter +
@@ -112,7 +107,8 @@ gp_Pnt calc_hinge_point(
         gp_Pnt upper, lower;
         upper = ProjectPointOnShape(wsr.GetUpperShape(WING_COORDINATE_SYSTEM), myHingePoint, midplaneNormal);
         lower = ProjectPointOnShape(wsr.GetLowerShape(WING_COORDINATE_SYSTEM), myHingePoint, midplaneNormal);
-        // then get delta through distance of these points multiplied by rel hinge height
+        // Then get delta through distance of these points multiplied by rel hinge height.
+        // Extrapolation is intentional: hinge points may lie above or below the airfoil.
         gp_Vec delta(lower, upper);
         delta *= relHingeHeight;
         lower.Translate(delta);

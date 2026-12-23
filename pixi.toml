@@ -35,6 +35,9 @@ numpy = "*"
 matplotlib = "*"
 
 [target.linux-64.dependencies]
+cmake = "*"
+c-compiler = "*"
+cxx-compiler = "*"
 libgl-devel = "*"
 libegl-devel = "*"
 libopengl-devel = "*"

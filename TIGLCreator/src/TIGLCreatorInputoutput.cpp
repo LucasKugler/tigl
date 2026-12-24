@@ -24,6 +24,7 @@
 #include "TIGLCreatorInternal.h"
 #include "TIGLCreatorInputoutput.h"
 #include "TIGLCreatorWidget.h"
+#include "ReferenceImageOwner.h"
 #include <BRepBuilderAPI_MakePolygon.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <CTiglPolyDataTools.h>
@@ -42,7 +43,7 @@ bool TIGLCreatorInputOutput::importModel( const QString& fileName,
 {
 
     QApplication::setOverrideCursor( Qt::WaitCursor );
-    scene.getContext()->SetDisplayMode(AIS_Shaded,Standard_False);
+    setModelDisplayMode(scene.getContext(), AIS_Shaded, Standard_False);
     Handle(TopTools_HSequenceOfShape) shapes = importModel( format, fileName );
     QApplication::restoreOverrideCursor();
 
@@ -179,6 +180,9 @@ Handle(TopTools_HSequenceOfShape) TIGLCreatorInputOutput::getShapes( const Handl
     // export selected objects
     for ( ic->InitSelected(); ic->MoreSelected(); ic->NextSelected() ) {
         Handle(AIS_InteractiveObject) obj = ic->SelectedInteractive();
+        if (isReferenceImageObject(obj)) {
+            continue;
+        }
         if ( obj->IsKind( STANDARD_TYPE( AIS_Shape ) ) ) {
             TopoDS_Shape shape = Handle(AIS_Shape)::DownCast(obj)->Shape();
             if ( aSequence.IsNull() ) {
@@ -197,6 +201,9 @@ Handle(TopTools_HSequenceOfShape) TIGLCreatorInputOutput::getShapes( const Handl
     AIS_ListIteratorOfListOfInteractive iter(listAISShapes);
     for (; iter.More(); iter.Next()) {
         Handle(AIS_InteractiveObject) obj = iter.Value();
+        if (isReferenceImageObject(obj)) {
+            continue;
+        }
         if ( obj->IsKind( STANDARD_TYPE( AIS_Shape ) ) ) {
             TopoDS_Shape shape = Handle(AIS_Shape)::DownCast(obj)->Shape();
             if ( aSequence.IsNull() ) {

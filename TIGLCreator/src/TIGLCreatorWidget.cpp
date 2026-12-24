@@ -43,6 +43,8 @@
 #include "TIGLCreatorSettings.h"
 #include "TIGLCreatorMaterials.h"
 #include "TIGLCreatorLightSourceManager.h"
+#include "ReferenceImageManager.h"
+#include "ReferenceImageOwner.h"
 #include "ISession_Point.h"
 #include "ISession_Direction.h"
 #include "ISession_Text.h"
@@ -176,6 +178,28 @@ void TIGLCreatorWidget::setLightSourceManager(TIGLCreatorLightSourceManager* man
     myLightSourceManager = manager;
 }
 
+void TIGLCreatorWidget::setReferenceImageManager(ReferenceImageManager* manager)
+{
+    myReferenceImageManager = manager;
+    if (myReferenceImageManager && !myView.IsNull()) {
+        myReferenceImageManager->setView(myView);
+    }
+}
+
+void TIGLCreatorWidget::setStandardView(ReferenceImageView view)
+{
+    if (myReferenceImageManager) {
+        myReferenceImageManager->setStandardView(view);
+    }
+}
+
+void TIGLCreatorWidget::clearStandardView()
+{
+    if (myReferenceImageManager) {
+        myReferenceImageManager->clearStandardView();
+    }
+}
+
 
 void TIGLCreatorWidget::initializeOCC(const Handle(AIS_InteractiveContext)& aContext)
 {
@@ -247,6 +271,10 @@ void TIGLCreatorWidget::initializeOCC(const Handle(AIS_InteractiveContext)& aCon
 
         setBackgroundGradient(myBGColor.red(), myBGColor.green(), myBGColor.blue());
         
+        if (myReferenceImageManager) {
+            myReferenceImageManager->setView(myView);
+        }
+
         // This is to signal any connected slots that the view is ready.
         emit initialized();
     }
@@ -286,6 +314,15 @@ void TIGLCreatorWidget::mousePressEvent( QMouseEvent* e )
     // Cache the keyboard flags for the whole gesture
     myKeyboardFlags = e->modifiers();
 
+    if (e->button() == Qt::LeftButton && myReferenceImageManager) {
+        const QPoint referencePoint(e->pos().x() * devicePixelRatioF(),
+                                    e->pos().y() * devicePixelRatioF());
+        if (myReferenceImageManager->handleMousePress(referencePoint)) {
+            e->accept();
+            return;
+        }
+    }
+
     // The button mappings can be used as a mask. This code prevents conflicts
     // when more than one button pressed simultaneously.
     if ( e->button() & Qt::LeftButton ) {
@@ -303,6 +340,16 @@ void TIGLCreatorWidget::mousePressEvent( QMouseEvent* e )
 
 void TIGLCreatorWidget::mouseReleaseEvent(QMouseEvent* e)
 {
+    if (e->button() == Qt::LeftButton && myReferenceImageManager &&
+        myReferenceImageManager->isTransformGestureActive()) {
+        const QPoint referencePoint(e->pos().x() * devicePixelRatioF(),
+                                    e->pos().y() * devicePixelRatioF());
+        myReferenceImageManager->handleMouseRelease(referencePoint);
+        myButtonFlags = Qt::NoButton;
+        e->accept();
+        return;
+    }
+
     myButtonFlags = Qt::NoButton;
     redraw();                            // Clears up screen when menu selected but not used.
     hideRubberBand();
@@ -321,6 +368,14 @@ void TIGLCreatorWidget::mouseReleaseEvent(QMouseEvent* e)
 
 void TIGLCreatorWidget::mouseMoveEvent(QMouseEvent* e)
 {
+    if (myReferenceImageManager && myReferenceImageManager->isTransformGestureActive()) {
+        const QPoint referencePoint(e->pos().x() * devicePixelRatioF(),
+                                    e->pos().y() * devicePixelRatioF());
+        myReferenceImageManager->handleMouseMove(referencePoint);
+        e->accept();
+        return;
+    }
+
     Standard_Real X, Y, Z;
     
     setCurrentPoint(e->pos());
@@ -398,6 +453,9 @@ void TIGLCreatorWidget::idle( )
 
 void TIGLCreatorWidget::redraw( bool isPainting )
 {
+    if (myReferenceImageManager && !myView.IsNull()) {
+        myReferenceImageManager->updateFromView();
+    }
     if ( !myView.IsNull() ) {
         // Defensive test.
         if ( myViewResized ) {
@@ -420,6 +478,7 @@ void TIGLCreatorWidget::redraw( bool isPainting )
 void TIGLCreatorWidget::fitExtents()
 {
     if (!myView.IsNull()) {
+        ReferenceImageSuspension suspension(myReferenceImageManager);
         myView->FitAll();
         viewPrecision( true );
     }
@@ -430,6 +489,7 @@ void TIGLCreatorWidget::fitExtents()
 void TIGLCreatorWidget::fitAll()
 {
     if (!myView.IsNull()) {
+        ReferenceImageSuspension suspension(myReferenceImageManager);
         myView->ZFitAll();
         myView->FitAll();
         viewPrecision( true );
@@ -495,7 +555,8 @@ void TIGLCreatorWidget::globalPan()
     if (!myView.IsNull()) {
         // save the current zoom value
         myCurZoom = myView->Scale();
-        // Do a Global Zoom
+        // Do a Global Zoom without reference images influencing the model bounds.
+        ReferenceImageSuspension suspension(myReferenceImageManager);
         myView->FitAll();
         viewPrecision( true );
         // Set the mode
@@ -509,6 +570,8 @@ void TIGLCreatorWidget::viewGrid()
 {
     if (!myView.IsNull()) {
         myView->SetFront();
+        clearStandardView();
+        redraw();
     }
 }
 
@@ -518,6 +581,8 @@ void TIGLCreatorWidget::viewFront()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Xneg );
+        setStandardView(ReferenceImageView::Front);
+        redraw();
     }
 }
 
@@ -526,6 +591,8 @@ void TIGLCreatorWidget::viewBack()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Xpos );
+        setStandardView(ReferenceImageView::Back);
+        redraw();
     }
 }
 
@@ -535,6 +602,8 @@ void TIGLCreatorWidget::viewTop()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Zpos );
+        setStandardView(ReferenceImageView::Top);
+        redraw();
     }
 }
 
@@ -544,6 +613,8 @@ void TIGLCreatorWidget::viewBottom()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Zneg );
+        setStandardView(ReferenceImageView::Bottom);
+        redraw();
     }
 }
 
@@ -552,6 +623,8 @@ void TIGLCreatorWidget::viewLeft()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Yneg );
+        setStandardView(ReferenceImageView::Left);
+        redraw();
     }
 }
 
@@ -560,6 +633,8 @@ void TIGLCreatorWidget::viewRight()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Ypos );
+        setStandardView(ReferenceImageView::Right);
+        redraw();
     }
 }
 
@@ -569,6 +644,8 @@ void TIGLCreatorWidget::viewAxo()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_XnegYnegZpos );
+        clearStandardView();
+        redraw();
     }
 }
 
@@ -577,6 +654,8 @@ void TIGLCreatorWidget::viewTopFront()
 {
     if (!myView.IsNull()) {
         myView->SetProj( V3d_YnegZpos );
+        clearStandardView();
+        redraw();
     }
 }
 
@@ -585,6 +664,8 @@ void TIGLCreatorWidget::viewReset()
 {
     if (!myView.IsNull()) {
         myView->Reset();
+        clearStandardView();
+        redraw();
     }
 }
 
@@ -592,6 +673,7 @@ void TIGLCreatorWidget::setLookAtPosition(double x, double y, double z)
 {
     if (!myView.IsNull()) {
         myView->SetAt(x, y, z);
+        redraw();
     }
 }
 
@@ -599,6 +681,7 @@ void TIGLCreatorWidget::setCameraPosition(double x, double y, double z)
 {
     if (!myView.IsNull()) {
         myView->SetEye(x, y, z);
+        redraw();
     }
 }
 
@@ -625,6 +708,7 @@ void TIGLCreatorWidget::setCameraPosition(double elevationAngleDegree, double az
             dist * cos(elevationAngle) * sin(azimuthAngle) + yl,
             dist * sin(elevationAngle) + zl
         );
+        redraw();
     }
 }
 
@@ -632,6 +716,8 @@ void TIGLCreatorWidget::setCameraUpVector(double x, double y, double z)
 {
     if (!myView.IsNull()) {
         myView->SetUp(x, y, z);
+        clearStandardView();
+        redraw();
     }
 }
 
@@ -706,15 +792,16 @@ void TIGLCreatorWidget::setReset ()
 {
     if (!myView.IsNull()) {
         myView->SetViewOrientationDefault() ;
+        clearStandardView();
         viewPrecision( true );
+        redraw();
     }
 }
 
 void TIGLCreatorWidget::setBGImage(const QString& filename)
 {
-    if (!myView.IsNull()) {
-        myView->SetBackgroundImage(filename.toStdString().c_str(), Aspect_FM_CENTERED,Standard_False);
-        redraw();
+    if (myReferenceImageManager) {
+        myReferenceImageManager->addImage(filename);
     }
 }
 
@@ -730,15 +817,18 @@ void TIGLCreatorWidget::setTransparency()
     if (viewerContext) {
         Handle(AIS_InteractiveContext) ctx = viewerContext->getContext();
         if (!ctx.IsNull()) {
-            ctx->InitSelected();
-            if (ctx->MoreSelected()) {
+            for (ctx->InitSelected(); ctx->MoreSelected(); ctx->NextSelected()) {
                 Handle(AIS_InteractiveObject) obj = ctx->SelectedInteractive();
+                if (isReferenceImageObject(obj)) {
+                    continue;
+                }
                 if (!obj.IsNull()) {
                     Handle(Prs3d_Drawer) drawer = obj->Attributes();
                     Standard_Real t = drawer->Transparency();
                     int initTransparency = static_cast<int>(std::round(t * 100.0));
                     dialog->setIntValue(initTransparency);
                 }
+                break;
             }
         }
     }
@@ -759,14 +849,17 @@ void TIGLCreatorWidget::setObjectsColor()
     if (viewerContext) {
         Handle(AIS_InteractiveContext) ctx = viewerContext->getContext();
         if (!ctx.IsNull()) {
-            ctx->InitSelected();
-            if (ctx->MoreSelected()) {
+            for (ctx->InitSelected(); ctx->MoreSelected(); ctx->NextSelected()) {
                 Handle(AIS_InteractiveObject) obj = ctx->SelectedInteractive();
+                if (isReferenceImageObject(obj)) {
+                    continue;
+                }
                 if (!obj.IsNull()) {
                     Handle(Prs3d_Drawer) drawer = obj->Attributes();
                     Quantity_Color qc = drawer->Color();
                     initial = QColor::fromRgbF(qc.Red(), qc.Green(), qc.Blue());
                 }
+                break;
             }
         }
     }
@@ -835,6 +928,7 @@ void TIGLCreatorWidget::onLeftButtonDown(  Qt::KeyboardModifiers nFlags, const Q
             break;
 
         case CurAction3d_DynamicRotation:
+            clearStandardView();
             myView->StartRotation( myStartPoint.x(), myStartPoint.y() );
             break;
 
@@ -854,6 +948,7 @@ void TIGLCreatorWidget::onMiddleButtonDown(  Qt::KeyboardModifiers nFlags, const
     }
     else {
         setMode( CurAction3d_DynamicRotation );
+        clearStandardView();
         myView->StartRotation( myStartPoint.x(), myStartPoint.y() );
     }
 }
@@ -919,6 +1014,7 @@ void TIGLCreatorWidget::onLeftButtonUp(  Qt::KeyboardModifiers nFlags, const QPo
             if ( (abs( myCurrentPoint.x() - myStartPoint.x() ) > VALZWMIN ) ||
                  (abs( myCurrentPoint.y() - myStartPoint.y() ) > VALZWMIN ) ) {
 
+                ReferenceImageSuspension suspension(myReferenceImageManager);
                 myView->WindowFitAll( myStartPoint.x(),
                                       myStartPoint.y(),
                                       myCurrentPoint.x(),
@@ -946,8 +1042,17 @@ void TIGLCreatorWidget::onLeftButtonUp(  Qt::KeyboardModifiers nFlags, const QPo
     // Process selected shapes after selection is complete
     if (viewerContext->hasSelectedShapes()) {
         auto context = viewerContext->getContext();
-        context->InitSelected();
-        Handle(AIS_Shape) shape = Handle(AIS_Shape)::DownCast(context->SelectedInteractive());
+        Handle(AIS_Shape) shape;
+        for (context->InitSelected(); context->MoreSelected(); context->NextSelected()) {
+            const Handle(AIS_InteractiveObject) object = context->SelectedInteractive();
+            if (isReferenceImageObject(object)) {
+                continue;
+            }
+            shape = Handle(AIS_Shape)::DownCast(object);
+            if (!shape.IsNull()) {
+                break;
+            }
+        }
 
         if (!shape.IsNull()) {
             // Resolve via the name the object was registered under: components such as
@@ -1052,7 +1157,9 @@ void TIGLCreatorWidget::onMouseMove( Qt::MouseButtons buttons,
             break;
 
         case CurAction3d_DynamicRotation:
+            clearStandardView();
             myView->Rotation( myCurrentPoint.x(), myCurrentPoint.y() );
+            redraw();
             break;
 
         default:

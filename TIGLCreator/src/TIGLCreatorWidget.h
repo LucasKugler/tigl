@@ -54,6 +54,8 @@ class gp_Pnt;
 class gp_Vec;
 class TIGLCreatorContext;
 class TIGLCreatorLightSourceManager;
+class ReferenceImageManager;
+enum class ReferenceImageView;
 
 class TIGLCreatorWidget : public QWidget
 {
@@ -98,6 +100,7 @@ public:
     // the scene context must be set before first use
     void setContext(TIGLCreatorContext* aContext);
     void setLightSourceManager(TIGLCreatorLightSourceManager* manager);
+    void setReferenceImageManager(ReferenceImageManager* manager);
 
     Handle(V3d_View)                  getView( )    { return myView; }
     TIGLCreatorContext*               getViewerContext() const { return viewerContext; }
@@ -215,9 +218,12 @@ private: // members
     QColor                          myBGColor;
     TIGLCreatorContext*             viewerContext;
     TIGLCreatorLightSourceManager*  myLightSourceManager;
+    ReferenceImageManager*          myReferenceImageManager{nullptr};
 
 private: // methods
     void initialize();
+    void setStandardView(ReferenceImageView view);
+    void clearStandardView();
 
     void onLeftButtonDown  ( Qt::KeyboardModifiers nFlags, const QPoint point );
     void onMiddleButtonDown( Qt::KeyboardModifiers nFlags, const QPoint point );

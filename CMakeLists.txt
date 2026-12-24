@@ -149,6 +149,21 @@ if(TIGL_BUILD_TESTS)
   mark_as_advanced(gtest_force_shared_crt gtest_build_tests gtest_build_samples gtest_disable_pthreads)
   message(STATUS "Download and configure the TIGL gtest Testsuite")
   add_subdirectory(tests)
+
+  find_package(Qt5 COMPONENTS Core QUIET)
+  if(TIGL_CREATOR AND Qt5Core_FOUND)
+    add_executable(reference_image_alignment_test
+      TIGLCreator/tests/ReferenceImageAlignmentTest.cpp
+      TIGLCreator/src/ReferenceImageAlignment.cpp
+    )
+    target_include_directories(reference_image_alignment_test PRIVATE TIGLCreator/src)
+    target_link_libraries(reference_image_alignment_test PRIVATE Qt5::Core)
+    if(COMMAND tigl_enable_warnings_as_errors)
+      tigl_enable_warnings_as_errors(reference_image_alignment_test)
+    endif()
+    add_test(NAME reference_image_alignment COMMAND reference_image_alignment_test)
+  endif()
+
   message(STATUS "Download and configure the TIGL gtest Testsuite  - Success")
 endif(TIGL_BUILD_TESTS)
 

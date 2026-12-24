@@ -21,6 +21,7 @@
 
 #include "TIGLCreatorDocument.h"
 #include "TIGLCreatorWindow.h"
+#include "ReferenceImageOwner.h"
 #include "TIGLCreatorScopedCommand.h"
 #include "TIGLCreatorSelectWingAndFlapStatusDialog.h"
 #include "CTiglError.h"
@@ -176,7 +177,7 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfigurationFromString(const std::
 {
     START_COMMAND()
 
-    app->getScene()->getContext()->SetDisplayMode(AIS_Shaded, Standard_False);
+    setModelDisplayMode(app->getScene()->getContext(), AIS_Shaded, Standard_False);
 
     TixiDocumentHandle tixiHandle = -1;
 
@@ -204,7 +205,7 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfigurationFromFile(const QString
 {
     START_COMMAND()
 
-    app->getScene()->getContext()->SetDisplayMode(AIS_Shaded, Standard_False);
+    setModelDisplayMode(app->getScene()->getContext(), AIS_Shaded, Standard_False);
 
     TixiDocumentHandle tixiHandle = -1;
 
@@ -3569,7 +3570,7 @@ void TIGLCreatorDocument::updateCpacsConfigurationFromString(const std::string& 
     app->getScene()->deleteAllObjects();
 
     QStringList configurations;
-    app->getScene()->getContext()->SetDisplayMode(AIS_Shaded, Standard_False);
+    setModelDisplayMode(app->getScene()->getContext(), AIS_Shaded, Standard_False);
     TixiDocumentHandle tixiHandle = -1;
 
     ReturnCode tixiRet = tixiImportFromString(tixiContent.c_str(), &tixiHandle);

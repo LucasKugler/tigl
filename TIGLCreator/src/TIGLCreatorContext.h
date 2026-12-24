@@ -124,6 +124,7 @@ public slots:
     void drawPoint(double x, double y, double z);
     void drawVector(double x, double y, double z, double dirx, double diry, double dirz);
     void deleteAllObjects();
+    void eraseAllModelObjects();
     void gridXY     ();
     void gridXZ     ();
     void gridYZ     ();

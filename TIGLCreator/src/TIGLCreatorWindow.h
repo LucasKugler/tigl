@@ -43,6 +43,8 @@ class QFileSystemWatcher;
 class TIGLCreatorLogHistory;
 class TIGLCreatorLogRedirection;
 class TIGLCreatorLightSourceManager;
+class ReferenceImageManager;
+class ReferenceImageDock;
 
 class TIGLCreatorWindow : public QMainWindow, private Ui::TIGLCreatorWindow
 {
@@ -154,6 +156,8 @@ private:
     // The OpenCASCADE context;
     TIGLCreatorContext*      myScene;
     TIGLCreatorLightSourceManager* lightSourceManager = nullptr;
+    ReferenceImageManager* referenceImageManager = nullptr;
+    ReferenceImageDock* referenceImageDock = nullptr;
 
     QString                 myLastFolder;
 

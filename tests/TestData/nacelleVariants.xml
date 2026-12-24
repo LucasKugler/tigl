@@ -80,6 +80,32 @@
                                             <name>standardBody_segment</name>
                                             <fromElementUID>standardBody_sec1_element</fromElementUID>
                                             <toElementUID>standardBody_sec2_element</toElementUID>
+                                            <guideCurves>
+                                                <guideCurve uID="standardBody_guide0">
+                                                    <name>standardBody guide 0</name>
+                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.0</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.0</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardBody_guide1">
+                                                    <name>standardBody guide 1</name>
+                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.25</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.25</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardBody_guide2">
+                                                    <name>standardBody guide 2</name>
+                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.5</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.5</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardBody_guide3">
+                                                    <name>standardBody guide 3</name>
+                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.75</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.75</toRelativeCircumference>
+                                                </guideCurve>
+                                            </guideCurves>
                                         </segment>
                                     </segments>
                                 </multiSegmentShape>
@@ -605,6 +631,16 @@
             </model>
         </aircraft>
         <profiles>
+            <guideCurves>
+                <guideCurveProfile uID="standardBody_guideProfile">
+                    <name>Standard body guide profile</name>
+                    <pointList>
+                        <rX mapType="vector">0.0</rX>
+                        <rY mapType="vector">0.5</rY>
+                        <rZ mapType="vector">0.0</rZ>
+                    </pointList>
+                </guideCurveProfile>
+            </guideCurves>
             <fuselageProfiles>
                 <fuselageProfile uID="Circle">
                     <name>Circle</name>

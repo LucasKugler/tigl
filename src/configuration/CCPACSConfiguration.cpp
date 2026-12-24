@@ -24,6 +24,7 @@
 
 #include "CCPACSFuselageSegment.h"
 #include "CCPACSWingSegment.h"
+#include "CCPACSEngine.h"
 
 #include "TopoDS_Shape.hxx"
 #include "Standard_CString.hxx"

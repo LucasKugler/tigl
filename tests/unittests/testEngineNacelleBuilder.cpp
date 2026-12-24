@@ -25,7 +25,7 @@
 #include "CCPACSConfigurationManager.h"
 #include "CTiglUIDManager.h"
 #include "CTiglEngineNacelleBuilder.h"
-#include "generated/CPACSEngine.h"
+#include "CCPACSEngine.h"
 #include "engine_nacelle/CCPACSEnginePosition.h"
 #include "engine_pylon/CCPACSEnginePylon.h"
 

@@ -16,9 +16,9 @@
 // limitations under the License.
 
 #include <cassert>
+#include "CCPACSEngineNacelleDefinition.h"
+#include "CCPACSEngineNacelleSelection.h"
 #include "CPACSEngineMultiSectionNacelleGeometry.h"
-#include "CPACSEngineNacelleDefinition.h"
-#include "CPACSEngineNacelleSelection.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
 #include "CTiglUIDManager.h"
@@ -29,22 +29,22 @@ namespace tigl
 {
 namespace generated
 {
-    CPACSEngineMultiSectionNacelleGeometry::CPACSEngineMultiSectionNacelleGeometry(CPACSEngineNacelleDefinition* parent, CTiglUIDManager* uidMgr)
+    CPACSEngineMultiSectionNacelleGeometry::CPACSEngineMultiSectionNacelleGeometry(CCPACSEngineNacelleDefinition* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
         , m_multiSegmentShapes(this, m_uidMgr)
     {
         //assert(parent != NULL);
         m_parent = parent;
-        m_parentType = &typeid(CPACSEngineNacelleDefinition);
+        m_parentType = &typeid(CCPACSEngineNacelleDefinition);
     }
 
-    CPACSEngineMultiSectionNacelleGeometry::CPACSEngineMultiSectionNacelleGeometry(CPACSEngineNacelleSelection* parent, CTiglUIDManager* uidMgr)
+    CPACSEngineMultiSectionNacelleGeometry::CPACSEngineMultiSectionNacelleGeometry(CCPACSEngineNacelleSelection* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
         , m_multiSegmentShapes(this, m_uidMgr)
     {
         //assert(parent != NULL);
         m_parent = parent;
-        m_parentType = &typeid(CPACSEngineNacelleSelection);
+        m_parentType = &typeid(CCPACSEngineNacelleSelection);
     }
 
     CPACSEngineMultiSectionNacelleGeometry::~CPACSEngineMultiSectionNacelleGeometry()
@@ -54,11 +54,11 @@ namespace generated
     const CTiglUIDObject* CPACSEngineMultiSectionNacelleGeometry::GetNextUIDParent() const
     {
         if (m_parent) {
-            if (IsParent<CPACSEngineNacelleDefinition>()) {
-                return GetParent<CPACSEngineNacelleDefinition>();
+            if (IsParent<CCPACSEngineNacelleDefinition>()) {
+                return GetParent<CCPACSEngineNacelleDefinition>();
             }
-            if (IsParent<CPACSEngineNacelleSelection>()) {
-                return GetParent<CPACSEngineNacelleSelection>()->GetNextUIDParent();
+            if (IsParent<CCPACSEngineNacelleSelection>()) {
+                return GetParent<CCPACSEngineNacelleSelection>()->GetNextUIDParent();
             }
         }
         return nullptr;
@@ -67,11 +67,11 @@ namespace generated
     CTiglUIDObject* CPACSEngineMultiSectionNacelleGeometry::GetNextUIDParent()
     {
         if (m_parent) {
-            if (IsParent<CPACSEngineNacelleDefinition>()) {
-                return GetParent<CPACSEngineNacelleDefinition>();
+            if (IsParent<CCPACSEngineNacelleDefinition>()) {
+                return GetParent<CCPACSEngineNacelleDefinition>();
             }
-            if (IsParent<CPACSEngineNacelleSelection>()) {
-                return GetParent<CPACSEngineNacelleSelection>()->GetNextUIDParent();
+            if (IsParent<CCPACSEngineNacelleSelection>()) {
+                return GetParent<CCPACSEngineNacelleSelection>()->GetNextUIDParent();
             }
         }
         return nullptr;

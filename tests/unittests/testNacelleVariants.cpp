@@ -24,8 +24,11 @@
 #include "CNamedShape.h"
 #include "CreateIfNotExists.h"
 #include "CTiglError.h"
-#include "generated/CPACSEngine.h"
-#include "generated/CPACSEngineNacelleSelection.h"
+#include "CCPACSEngine.h"
+#include "CCPACSEngines.h"
+#include "CCPACSEngineNacelles.h"
+#include "CCPACSEngineNacelleDefinition.h"
+#include "CCPACSEngineNacelleSelection.h"
 
 #include <Bnd_Box.hxx>
 #include <BRepBndLib.hxx>
@@ -185,6 +188,7 @@ TEST_F(NacelleVariants, TransformationIsAppliedOnceAndSharedContextIsIsolated)
 TEST_F(NacelleVariants, CrossEngineReferenceIsRejected)
 {
     auto& position = Position("referencePolarPosition");
+    ASSERT_TRUE(position.GetLoft());
     auto& selection = *position.GetNacelleSelection();
     selection.SetNacelleUID_choice1(std::string("directPolar_nacelle"));
     ExpectLoftError(position, TIGL_UID_ERROR);
@@ -193,6 +197,7 @@ TEST_F(NacelleVariants, CrossEngineReferenceIsRejected)
 TEST_F(NacelleVariants, UnknownReferenceIsRejected)
 {
     auto& position = Position("referencePolarPosition");
+    ASSERT_TRUE(position.GetLoft());
     auto& selection = *position.GetNacelleSelection();
     selection.SetNacelleUID_choice1(std::string("missingNacelle"));
     ExpectLoftError(position, TIGL_UID_ERROR);
@@ -201,6 +206,7 @@ TEST_F(NacelleVariants, UnknownReferenceIsRejected)
 TEST_F(NacelleVariants, MultipleChoicesAreRejected)
 {
     auto& position = Position("referenceMultiPosition");
+    ASSERT_TRUE(position.GetLoft());
     auto& selection = *position.GetNacelleSelection();
     selection.GetPolarNacelle_choice2(tigl::CreateIfNotExistsTag());
     EXPECT_FALSE(selection.ValidateChoices());
@@ -210,6 +216,7 @@ TEST_F(NacelleVariants, MultipleChoicesAreRejected)
 TEST_F(NacelleVariants, EmptySelectionIsRejected)
 {
     auto& position = Position("referenceMultiPosition");
+    ASSERT_TRUE(position.GetLoft());
     position.RemoveNacelleSelection();
     position.GetNacelleSelection(tigl::CreateIfNotExistsTag());
     ExpectLoftError(position, TIGL_XML_ERROR);
@@ -217,8 +224,87 @@ TEST_F(NacelleVariants, EmptySelectionIsRejected)
 
 TEST_F(NacelleVariants, VariantCollectionDoesNotImplicitlySelectDefault)
 {
+    auto& position = Position("inheritVariantPosition");
+    ASSERT_TRUE(position.GetLoft());
     config->GetEngine("variantEngine").RemoveDefaultNacelle();
-    EXPECT_FALSE(Position("inheritVariantPosition").GetLoft());
+    EXPECT_FALSE(position.GetLoft());
+}
+
+TEST_F(NacelleVariants, DirectNacelleRemovalInvalidatesLoft)
+{
+    auto& position = Position("inheritDirectPosition");
+    ASSERT_TRUE(position.GetLoft());
+    config->GetEngine("directPolarEngine").RemoveNacelle();
+    EXPECT_FALSE(position.GetLoft());
+}
+
+TEST_F(NacelleVariants, DirectNacelleReplacementInvalidatesLoft)
+{
+    auto& position = Position("inheritDirectPosition");
+    ASSERT_TRUE(position.GetLoft());
+    auto& engine = config->GetEngine("directPolarEngine");
+    engine.RemoveNacelle();
+    engine.GetNacelle(tigl::CreateIfNotExistsTag());
+    ExpectLoftError(position, TIGL_ERROR);
+}
+
+TEST_F(NacelleVariants, EngineCollectionReplacementInvalidatesLoft)
+{
+    auto& position = Position("inheritDirectPosition");
+    auto& engines = *config->GetEngines();
+    auto& oldEngine = engines.GetEngine("directPolarEngine");
+    ASSERT_TRUE(position.GetLoft());
+
+    engines.RemoveEngine(oldEngine);
+    auto& replacement = engines.AddEngine();
+    replacement.SetUID("directPolarEngine");
+    replacement.SetName("replacement");
+    replacement.GetNacelle(tigl::CreateIfNotExistsTag());
+    ExpectLoftError(position, TIGL_ERROR);
+}
+
+TEST_F(NacelleVariants, DefinitionCollectionReplacementInvalidatesLoft)
+{
+    auto& position = Position("referenceMultiPosition");
+    auto& engine = config->GetEngine("variantEngine");
+    auto& definitions = *engine.GetNacelles();
+    auto& oldDefinition = definitions.GetNacelle("standardMulti");
+    auto& selection = *position.GetNacelleSelection();
+    ASSERT_TRUE(selection.ValidateChoices());
+    ASSERT_TRUE(position.GetLoft());
+
+    definitions.RemoveNacelle(oldDefinition);
+    auto& replacement = definitions.AddNacelle();
+    replacement.SetUID("standardMulti");
+    replacement.SetName("replacement");
+    replacement.GetMultiSectionNacelle_choice2(tigl::CreateIfNotExistsTag());
+    EXPECT_FALSE(position.GetLoft());
+}
+
+TEST_F(NacelleVariants, InlineGeometryReplacementInvalidatesLoft)
+{
+    auto& position = Position("inlineMultiPosition");
+    ASSERT_TRUE(position.GetLoft());
+    auto& selection = *position.GetNacelleSelection();
+    selection.RemoveMultiSectionNacelle_choice3();
+    selection.GetMultiSectionNacelle_choice3(tigl::CreateIfNotExistsTag());
+    EXPECT_FALSE(position.GetLoft());
+}
+
+TEST_F(NacelleVariants, BoundingBoxValidatesCurrentSelection)
+{
+    auto& position = Position("referencePolarPosition");
+    ASSERT_TRUE(position.GetLoft());
+    auto& selection = *position.GetNacelleSelection();
+    selection.SetNacelleUID_choice1(std::string("missingNacelle"));
+
+    try {
+        (void)position.GetBoundingBox();
+        FAIL() << "Expected bounding-box construction to reject the missing nacelle UID";
+    }
+    catch (const tigl::CTiglError& error) {
+        EXPECT_EQ(error.getCode(), TIGL_UID_ERROR);
+    }
 }
 
 TEST_F(NacelleVariants, ExplicitInheritedAndDisabledSymmetry)
@@ -257,6 +343,35 @@ TEST_F(NacelleVariants, WriteRoundTripPreservesVariants)
     EXPECT_EQ(CountSolids(positions.GetEnginePosition("referenceMultiPosition").GetLoft()), 2);
     EXPECT_EQ(CountSolids(positions.GetEnginePosition("referenceDirectPosition").GetLoft()), 1);
     EXPECT_EQ(CountSolids(positions.GetEnginePosition("inlineMultiPosition").GetLoft()), 2);
+}
+
+TEST(NacelleVariantsStandalone, GuideLoftFailureRaisesErrorInsteadOfCrashing)
+{
+    TixiDocumentHandle tixiHandle = -1;
+    TiglCPACSConfigurationHandle tiglHandle = -1;
+    ASSERT_EQ(tixiOpenDocument("TestData/nacelleVariants.xml", &tixiHandle), SUCCESS);
+
+    // A single guide does not form closed loft cells with the two profiles.
+    // Remove three guides before reading the configuration to exercise the
+    // OpenCASCADE guide-loft failure path.
+    const std::string guidesPath =
+        "/cpacs/vehicles/engines/engine[@uID='variantEngine']/nacelles/nacelle[@uID='standardMulti']"
+        "/multiSectionNacelle/multiSegmentShapes/multiSegmentShape[1]/segments/segment/guideCurves";
+    const std::array<const char*, 3> removedGuides = {
+        "standardBody_guide1", "standardBody_guide2", "standardBody_guide3"
+    };
+    for (const char* uid : removedGuides) {
+        const std::string path = guidesPath + "/guideCurve[@uID='" + uid + "']";
+        ASSERT_EQ(tixiRemoveElement(tixiHandle, path.c_str()), SUCCESS);
+    }
+
+    ASSERT_EQ(tiglOpenCPACSConfiguration(tixiHandle, "variantAircraft", &tiglHandle), TIGL_SUCCESS);
+    auto& config = tigl::CCPACSConfigurationManager::GetInstance().GetConfiguration(tiglHandle);
+    auto& position = (*config.GetEnginePositions()).GetEnginePosition("referenceMultiPosition");
+    ExpectLoftError(position, TIGL_ERROR);
+
+    EXPECT_EQ(tiglCloseCPACSConfiguration(tiglHandle), TIGL_SUCCESS);
+    EXPECT_EQ(tixiCloseDocument(tixiHandle), SUCCESS);
 }
 
 } // namespace

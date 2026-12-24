@@ -30,11 +30,10 @@
 namespace tigl
 {
 class CTiglUIDManager;
+class CCPACSEngine;
 
 namespace generated
 {
-    class CPACSEngine;
-
     // This class is used in:
     // CPACSEngine
 
@@ -45,13 +44,13 @@ namespace generated
     class CPACSEngineNacelle : public CTiglReqUIDObject
     {
     public:
-        TIGL_EXPORT CPACSEngineNacelle(CPACSEngine* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEngineNacelle(CCPACSEngine* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSEngineNacelle();
 
-        TIGL_EXPORT CPACSEngine* GetParent();
+        TIGL_EXPORT CCPACSEngine* GetParent();
 
-        TIGL_EXPORT const CPACSEngine* GetParent() const;
+        TIGL_EXPORT const CCPACSEngine* GetParent() const;
 
         TIGL_EXPORT virtual CTiglUIDObject* GetNextUIDParent();
         TIGL_EXPORT virtual const CTiglUIDObject* GetNextUIDParent() const;
@@ -81,7 +80,7 @@ namespace generated
         TIGL_EXPORT virtual void RemoveCenterCowl();
 
     protected:
-        CPACSEngine* m_parent;
+        CCPACSEngine* m_parent;
 
         CTiglUIDManager* m_uidMgr;
 
@@ -108,5 +107,4 @@ namespace generated
 
 // Aliases in tigl namespace
 using CCPACSEngineNacelle = generated::CPACSEngineNacelle;
-using CCPACSEngine = generated::CPACSEngine;
 } // namespace tigl

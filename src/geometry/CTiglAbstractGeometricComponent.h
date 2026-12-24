@@ -59,7 +59,7 @@ public:
     TIGL_EXPORT bool GetIsOnMirrored(const gp_Pnt &pnt) const;
 
     // returns the bounding box of this component's loft
-    TIGL_EXPORT Bnd_Box const& GetBoundingBox() const;
+    TIGL_EXPORT virtual Bnd_Box const& GetBoundingBox() const;
 
 protected:
     virtual PNamedShape BuildLoft() const = 0;

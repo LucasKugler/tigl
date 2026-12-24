@@ -35,8 +35,14 @@ public:
 
     TIGL_EXPORT TiglGeometricComponentType GetComponentType() const override { return TIGL_COMPONENT_ENGINE_NACELLE; }
     TIGL_EXPORT TiglGeometricComponentIntent GetComponentIntent() const override { return TIGL_INTENT_PHYSICAL; }
+    TIGL_EXPORT PNamedShape GetLoft() const override;
+    TIGL_EXPORT const Bnd_Box& GetBoundingBox() const override;
 
     // Override setters for invalidation
+    using generated::CPACSEnginePosition::GetNacelleSelection;
+    TIGL_EXPORT boost::optional<CCPACSEngineNacelleSelection>& GetNacelleSelection() override;
+    TIGL_EXPORT CCPACSEngineNacelleSelection& GetNacelleSelection(CreateIfNotExistsTag) override;
+    TIGL_EXPORT void RemoveNacelleSelection() override;
     TIGL_EXPORT void SetSymmetryAxis(const TiglSymmetryAxis& axis) override;
     TIGL_EXPORT void SetTransformation(const CCPACSTransformation& transform) override;
     TIGL_EXPORT void SetSymmetry(const boost::optional<TiglSymmetryAxis>& value) override;
@@ -47,7 +53,6 @@ protected:
 
 private:
     void InvalidateImpl(const boost::optional<std::string>& source) const override;
-
 };
 
 } // namespace tigl

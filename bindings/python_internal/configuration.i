@@ -102,9 +102,9 @@
 #include "CCPACSEnginePylon.h"
 #include "generated/CPACSEnginePolarNacelleGeometry.h"
 #include "generated/CPACSEngineMultiSectionNacelleGeometry.h"
-#include "generated/CPACSEngineNacelleDefinition.h"
-#include "generated/CPACSEngineNacelles.h"
-#include "generated/CPACSEngineNacelleSelection.h"
+#include "CCPACSEngineNacelleDefinition.h"
+#include "CCPACSEngineNacelles.h"
+#include "CCPACSEngineNacelleSelection.h"
 #include "CCPACSEnginePosition.h"
 #include "generated/CPACSLateralCap_placement.h"
 #include "generated/CPACSLateralCap.h"
@@ -127,7 +127,8 @@
 #include "CCPACSNacelleCenterCowl.h"
 #include "generated/CPACSNacelleCowl.h"
 #include "CCPACSNacelleCowl.h"
-#include "generated/CPACSEngine.h"
+#include "CCPACSEngine.h"
+#include "CCPACSEngines.h"
 #include "generated/CPACSEngineNacelle.h"
 #include "generated/CPACSNacelleGuideCurves.h"
 #include "CCPACSNacelleGuideCurves.h"
@@ -287,10 +288,17 @@
 %include "CCPACSWallSegment.h"
 
 // ----------------- Engines ---------------------------//
-%boost_optional(tigl::generated::CPACSEngines)
+namespace tigl {
+    class CCPACSEngine;
+    class CCPACSEngines;
+    class CCPACSEngineNacelles;
+    class CCPACSEngineNacelleSelection;
+    class CCPACSEngineNacelleDefinition;
+}
+%boost_optional(tigl::CCPACSEngines)
 %boost_optional(tigl::generated::CPACSEngineNacelle)
-%boost_optional(tigl::generated::CPACSEngineNacelles)
-%boost_optional(tigl::generated::CPACSEngineNacelleSelection)
+%boost_optional(tigl::CCPACSEngineNacelles)
+%boost_optional(tigl::CCPACSEngineNacelleSelection)
 %boost_optional(tigl::generated::CPACSEnginePolarNacelleGeometry)
 %boost_optional(tigl::generated::CPACSEngineMultiSectionNacelleGeometry)
 %boost_optional(tigl::CCPACSNacelleCowl)
@@ -319,14 +327,19 @@
 %include "generated/CPACSEngineMultiSectionNacelleGeometry.h"
 %include "generated/CPACSEngineNacelle.h"
 %include "generated/CPACSEngineNacelleDefinition.h"
+%include "CCPACSEngineNacelleDefinition.h"
 %include "generated/CPACSEngineNacelles.h"
+%include "CCPACSEngineNacelles.h"
 %include "generated/CPACSEngineNacelleSelection.h"
+%include "CCPACSEngineNacelleSelection.h"
 %include "generated/CPACSEnginePositions.h"
 %include "CCPACSEnginePositions.h"
 %include "generated/CPACSEnginePosition.h"
 %include "CCPACSEnginePosition.h"
 %include "generated/CPACSEngine.h"
+%include "CCPACSEngine.h"
 %include "generated/CPACSEngines.h"
+%include "CCPACSEngines.h"
 
 %boost_optional(tigl::generated::CPACSNacelleProfiles)
 %include "generated/CPACSNacelleProfiles.h"

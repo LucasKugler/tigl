@@ -16,8 +16,8 @@
 // limitations under the License.
 
 #include <cassert>
-#include "CPACSEngine.h"
-#include "CPACSEngineNacelleDefinition.h"
+#include <CCPACSEngineNacelleDefinition.h>
+#include "CCPACSEngine.h"
 #include "CPACSEngineNacelles.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -29,7 +29,7 @@ namespace tigl
 {
 namespace generated
 {
-    CPACSEngineNacelles::CPACSEngineNacelles(CPACSEngine* parent, CTiglUIDManager* uidMgr)
+    CPACSEngineNacelles::CPACSEngineNacelles(CCPACSEngine* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
     {
         //assert(parent != NULL);
@@ -40,12 +40,12 @@ namespace generated
     {
     }
 
-    const CPACSEngine* CPACSEngineNacelles::GetParent() const
+    const CCPACSEngine* CPACSEngineNacelles::GetParent() const
     {
         return m_parent;
     }
 
-    CPACSEngine* CPACSEngineNacelles::GetParent()
+    CCPACSEngine* CPACSEngineNacelles::GetParent()
     {
         return m_parent;
     }
@@ -80,7 +80,7 @@ namespace generated
     {
         // read element nacelle
         if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelle")) {
-            tixi::TixiReadElements(tixiHandle, xpath + "/nacelle", m_nacelles, 1, tixi::xsdUnbounded, this, m_uidMgr);
+            tixi::TixiReadElements(tixiHandle, xpath + "/nacelle", m_nacelles, 1, tixi::xsdUnbounded, reinterpret_cast<CCPACSEngineNacelles*>(this), m_uidMgr);
         }
 
     }
@@ -92,12 +92,12 @@ namespace generated
 
     }
 
-    const std::vector<std::unique_ptr<CPACSEngineNacelleDefinition>>& CPACSEngineNacelles::GetNacelles() const
+    const std::vector<std::unique_ptr<CCPACSEngineNacelleDefinition>>& CPACSEngineNacelles::GetNacelles() const
     {
         return m_nacelles;
     }
 
-    std::vector<std::unique_ptr<CPACSEngineNacelleDefinition>>& CPACSEngineNacelles::GetNacelles()
+    std::vector<std::unique_ptr<CCPACSEngineNacelleDefinition>>& CPACSEngineNacelles::GetNacelles()
     {
         return m_nacelles;
     }
@@ -118,25 +118,25 @@ namespace generated
         throw CTiglError("Invalid UID in CPACSEngineNacelles::GetNacelleIndex", TIGL_UID_ERROR);
     }
 
-    CPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(size_t index)
+    CCPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(size_t index)
     {
         if (index < 1 || index > GetNacelleCount()) {
-            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CPACSEngineNacelleDefinition>>::GetNacelle", TIGL_INDEX_ERROR);
+            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CCPACSEngineNacelleDefinition>>::GetNacelle", TIGL_INDEX_ERROR);
         }
         index--;
         return *m_nacelles[index];
     }
 
-    const CPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(size_t index) const
+    const CCPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(size_t index) const
     {
         if (index < 1 || index > GetNacelleCount()) {
-            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CPACSEngineNacelleDefinition>>::GetNacelle", TIGL_INDEX_ERROR);
+            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CCPACSEngineNacelleDefinition>>::GetNacelle", TIGL_INDEX_ERROR);
         }
         index--;
         return *m_nacelles[index];
     }
 
-    CPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(const std::string& UID)
+    CCPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(const std::string& UID)
     {
         for (auto& elem : m_nacelles ) {
             if (elem->GetUID() == UID)
@@ -145,7 +145,7 @@ namespace generated
             throw CTiglError("Invalid UID in CPACSEngineNacelles::GetNacelle. \""+ UID + "\" not found in CPACS file!" , TIGL_UID_ERROR);
     }
 
-    const CPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(const std::string& UID) const
+    const CCPACSEngineNacelleDefinition& CPACSEngineNacelles::GetNacelle(const std::string& UID) const
     {
         for (auto& elem : m_nacelles ) {
             if (elem->GetUID() == UID)
@@ -155,13 +155,13 @@ namespace generated
     }
 
 
-    CPACSEngineNacelleDefinition& CPACSEngineNacelles::AddNacelle()
+    CCPACSEngineNacelleDefinition& CPACSEngineNacelles::AddNacelle()
     {
-        m_nacelles.push_back(std::make_unique<CPACSEngineNacelleDefinition>(this, m_uidMgr));
+        m_nacelles.push_back(std::make_unique<CCPACSEngineNacelleDefinition>(reinterpret_cast<CCPACSEngineNacelles*>(this), m_uidMgr));
         return *m_nacelles.back();
     }
 
-    void CPACSEngineNacelles::RemoveNacelle(CPACSEngineNacelleDefinition& ref)
+    void CPACSEngineNacelles::RemoveNacelle(CCPACSEngineNacelleDefinition& ref)
     {
         for (std::size_t i = 0; i < m_nacelles.size(); i++) {
             if (m_nacelles[i].get() == &ref) {

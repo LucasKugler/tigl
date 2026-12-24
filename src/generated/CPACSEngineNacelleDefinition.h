@@ -30,11 +30,10 @@
 namespace tigl
 {
 class CTiglUIDManager;
+class CCPACSEngineNacelles;
 
 namespace generated
 {
-    class CPACSEngineNacelles;
-
     // This class is used in:
     // CPACSEngineNacelles
 
@@ -47,13 +46,13 @@ namespace generated
     class CPACSEngineNacelleDefinition : public CTiglReqUIDObject
     {
     public:
-        TIGL_EXPORT CPACSEngineNacelleDefinition(CPACSEngineNacelles* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEngineNacelleDefinition(CCPACSEngineNacelles* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSEngineNacelleDefinition();
 
-        TIGL_EXPORT CPACSEngineNacelles* GetParent();
+        TIGL_EXPORT CCPACSEngineNacelles* GetParent();
 
-        TIGL_EXPORT const CPACSEngineNacelles* GetParent() const;
+        TIGL_EXPORT const CCPACSEngineNacelles* GetParent() const;
 
         TIGL_EXPORT virtual CTiglUIDObject* GetNextUIDParent();
         TIGL_EXPORT virtual const CTiglUIDObject* GetNextUIDParent() const;
@@ -88,7 +87,7 @@ namespace generated
         TIGL_EXPORT virtual void RemoveMultiSectionNacelle_choice2();
 
     protected:
-        CPACSEngineNacelles* m_parent;
+        CCPACSEngineNacelles* m_parent;
 
         CTiglUIDManager* m_uidMgr;
 
@@ -116,7 +115,5 @@ namespace generated
     };
 } // namespace generated
 
-// Aliases in tigl namespace
-using CCPACSEngineNacelleDefinition = generated::CPACSEngineNacelleDefinition;
-using CCPACSEngineNacelles = generated::CPACSEngineNacelles;
+// CPACSEngineNacelleDefinition is customized, use type CCPACSEngineNacelleDefinition directly
 } // namespace tigl

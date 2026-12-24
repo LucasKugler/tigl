@@ -16,8 +16,8 @@
 // limitations under the License.
 
 #include <cassert>
-#include "CPACSEngineNacelleDefinition.h"
-#include "CPACSEngineNacelleSelection.h"
+#include "CCPACSEngineNacelleDefinition.h"
+#include "CCPACSEngineNacelleSelection.h"
 #include "CPACSEnginePolarNacelleGeometry.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -29,22 +29,22 @@ namespace tigl
 {
 namespace generated
 {
-    CPACSEnginePolarNacelleGeometry::CPACSEnginePolarNacelleGeometry(CPACSEngineNacelleDefinition* parent, CTiglUIDManager* uidMgr)
+    CPACSEnginePolarNacelleGeometry::CPACSEnginePolarNacelleGeometry(CCPACSEngineNacelleDefinition* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
         , m_fanCowl(this, m_uidMgr)
     {
         //assert(parent != NULL);
         m_parent = parent;
-        m_parentType = &typeid(CPACSEngineNacelleDefinition);
+        m_parentType = &typeid(CCPACSEngineNacelleDefinition);
     }
 
-    CPACSEnginePolarNacelleGeometry::CPACSEnginePolarNacelleGeometry(CPACSEngineNacelleSelection* parent, CTiglUIDManager* uidMgr)
+    CPACSEnginePolarNacelleGeometry::CPACSEnginePolarNacelleGeometry(CCPACSEngineNacelleSelection* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
         , m_fanCowl(this, m_uidMgr)
     {
         //assert(parent != NULL);
         m_parent = parent;
-        m_parentType = &typeid(CPACSEngineNacelleSelection);
+        m_parentType = &typeid(CCPACSEngineNacelleSelection);
     }
 
     CPACSEnginePolarNacelleGeometry::~CPACSEnginePolarNacelleGeometry()
@@ -54,11 +54,11 @@ namespace generated
     const CTiglUIDObject* CPACSEnginePolarNacelleGeometry::GetNextUIDParent() const
     {
         if (m_parent) {
-            if (IsParent<CPACSEngineNacelleDefinition>()) {
-                return GetParent<CPACSEngineNacelleDefinition>();
+            if (IsParent<CCPACSEngineNacelleDefinition>()) {
+                return GetParent<CCPACSEngineNacelleDefinition>();
             }
-            if (IsParent<CPACSEngineNacelleSelection>()) {
-                return GetParent<CPACSEngineNacelleSelection>()->GetNextUIDParent();
+            if (IsParent<CCPACSEngineNacelleSelection>()) {
+                return GetParent<CCPACSEngineNacelleSelection>()->GetNextUIDParent();
             }
         }
         return nullptr;
@@ -67,11 +67,11 @@ namespace generated
     CTiglUIDObject* CPACSEnginePolarNacelleGeometry::GetNextUIDParent()
     {
         if (m_parent) {
-            if (IsParent<CPACSEngineNacelleDefinition>()) {
-                return GetParent<CPACSEngineNacelleDefinition>();
+            if (IsParent<CCPACSEngineNacelleDefinition>()) {
+                return GetParent<CCPACSEngineNacelleDefinition>();
             }
-            if (IsParent<CPACSEngineNacelleSelection>()) {
-                return GetParent<CPACSEngineNacelleSelection>()->GetNextUIDParent();
+            if (IsParent<CCPACSEngineNacelleSelection>()) {
+                return GetParent<CCPACSEngineNacelleSelection>()->GetNextUIDParent();
             }
         }
         return nullptr;

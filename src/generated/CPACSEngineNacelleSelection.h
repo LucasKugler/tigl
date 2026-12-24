@@ -33,12 +33,11 @@ namespace tigl
 {
 class CTiglUIDManager;
 class CTiglUIDObject;
+class CCPACSEngine;
 class CCPACSEnginePosition;
 
 namespace generated
 {
-    class CPACSEngine;
-
     // This class is used in:
     // CPACSEngine
     // CPACSEnginePosition
@@ -51,7 +50,7 @@ namespace generated
     class CPACSEngineNacelleSelection : public ITiglUIDRefObject
     {
     public:
-        TIGL_EXPORT CPACSEngineNacelleSelection(CPACSEngine* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEngineNacelleSelection(CCPACSEngine* parent, CTiglUIDManager* uidMgr);
         TIGL_EXPORT CPACSEngineNacelleSelection(CCPACSEnginePosition* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSEngineNacelleSelection();
@@ -65,7 +64,7 @@ namespace generated
         template<typename P>
         P* GetParent()
         {
-            static_assert(std::is_same<P, CPACSEngine>::value || std::is_same<P, CCPACSEnginePosition>::value, "template argument for P is not a parent class of CPACSEngineNacelleSelection");
+            static_assert(std::is_same<P, CCPACSEngine>::value || std::is_same<P, CCPACSEnginePosition>::value, "template argument for P is not a parent class of CPACSEngineNacelleSelection");
             if (!IsParent<P>()) {
                 throw CTiglError("bad parent");
             }
@@ -75,7 +74,7 @@ namespace generated
         template<typename P>
         const P* GetParent() const
         {
-            static_assert(std::is_same<P, CPACSEngine>::value || std::is_same<P, CCPACSEnginePosition>::value, "template argument for P is not a parent class of CPACSEngineNacelleSelection");
+            static_assert(std::is_same<P, CCPACSEngine>::value || std::is_same<P, CCPACSEnginePosition>::value, "template argument for P is not a parent class of CPACSEngineNacelleSelection");
             if (!IsParent<P>()) {
                 throw CTiglError("bad parent");
             }
@@ -136,7 +135,5 @@ namespace generated
     };
 } // namespace generated
 
-// Aliases in tigl namespace
-using CCPACSEngineNacelleSelection = generated::CPACSEngineNacelleSelection;
-using CCPACSEngine = generated::CPACSEngine;
+// CPACSEngineNacelleSelection is customized, use type CCPACSEngineNacelleSelection directly
 } // namespace tigl

@@ -181,7 +181,11 @@ PNamedShape CTiglElementGeometryBuilder::BuildMultiSegmentShapes(const CCPACSMul
     for (size_t i = 1; i <= multiSegmentShapes.GetMultiSegmentShapeCount(); ++i) {
         const auto& shape = multiSegmentShapes.GetMultiSegmentShape(i);
         const std::string name = baseName + "_" + std::to_string(i);
-        shapes.push_back(PNamedShape(new CNamedShape(BuildMultiSegmentShape(shape), name)));
+        const TopoDS_Shape builtShape = BuildMultiSegmentShape(shape);
+        if (builtShape.IsNull()) {
+            throw CTiglError("Could not build multi-segment shape '" + name + "'.", TIGL_ERROR);
+        }
+        shapes.push_back(PNamedShape(new CNamedShape(builtShape, name)));
     }
 
     if (shapes.empty()) {
@@ -395,11 +399,18 @@ TopoDS_Shape CTiglElementGeometryBuilder::BuildMultiSegmentShape(const CCPACSMul
     lofter.setMakeSmooth(m.GetSmooth().get_value_or(true));
 
     TopoDS_Shape shape = lofter.Shape();
+    if (shape.IsNull()) {
+        throw CTiglError("Could not create loft for multi-segment shape in '" + m_shapeName + "'.", TIGL_ERROR);
+    }
 
     // apply SE3 transformation if present
     if (const auto& optTr = m.GetTransformation(); optTr) {
         const CTiglTransformation tr = optTr->getTransformationMatrix();
         shape                        = tr.Transform(shape);
+    }
+
+    if (shape.IsNull()) {
+        throw CTiglError("Could not transform multi-segment shape in '" + m_shapeName + "'.", TIGL_ERROR);
     }
 
     return shape;

@@ -26,11 +26,11 @@
 #include "CTiglEngineNacelleBuilder.h"
 #include "CTiglError.h"
 #include "CTiglUIDManager.h"
-#include "generated/CPACSEngine.h"
+#include "CCPACSEngine.h"
 #include "generated/CPACSEngineMultiSectionNacelleGeometry.h"
-#include "generated/CPACSEngineNacelleDefinition.h"
-#include "generated/CPACSEngineNacelleSelection.h"
-#include "generated/CPACSEngineNacelles.h"
+#include "CCPACSEngineNacelleDefinition.h"
+#include "CCPACSEngineNacelleSelection.h"
+#include "CCPACSEngineNacelles.h"
 #include "generated/CPACSEnginePolarNacelleGeometry.h"
 
 #include <Standard_Failure.hxx>
@@ -150,7 +150,44 @@ const CCPACSConfiguration& CCPACSEnginePosition::GetConfiguration() const
     throw CTiglError("Engine position '" + GetUID() + "' is not attached to a configuration", TIGL_ERROR);
 }
 
-void CCPACSEnginePosition::InvalidateImpl(const boost::optional<std::string>& source) const
+PNamedShape CCPACSEnginePosition::GetLoft() const
+{
+    // Validate the current selection even when the loft is cached. Mutating
+    // accessors invalidate the cache, while this check also prevents invalid
+    // UID references from being hidden by previously built geometry.
+    CCPACSEngine& engine = m_uidMgr->ResolveObject<CCPACSEngine>(m_engineUID);
+    (void)SelectNacelle(engine, GetNacelleSelection());
+    return CTiglAbstractGeometricComponent::GetLoft();
+}
+
+const Bnd_Box& CCPACSEnginePosition::GetBoundingBox() const
+{
+    // The base bounding-box cache accesses the loft cache directly. Resolve
+    // the selection first so bounding-box queries cannot bypass validation.
+    (void)GetLoft();
+    return CTiglAbstractGeometricComponent::GetBoundingBox();
+}
+
+boost::optional<CCPACSEngineNacelleSelection>& CCPACSEnginePosition::GetNacelleSelection()
+{
+    Invalidate();
+    return generated::CPACSEnginePosition::GetNacelleSelection();
+}
+
+CCPACSEngineNacelleSelection& CCPACSEnginePosition::GetNacelleSelection(CreateIfNotExistsTag tag)
+{
+    CCPACSEngineNacelleSelection& selection = generated::CPACSEnginePosition::GetNacelleSelection(tag);
+    Invalidate();
+    return selection;
+}
+
+void CCPACSEnginePosition::RemoveNacelleSelection()
+{
+    generated::CPACSEnginePosition::RemoveNacelleSelection();
+    Invalidate();
+}
+
+void CCPACSEnginePosition::InvalidateImpl(const boost::optional<std::string>& /*source*/) const
 {
     CTiglAbstractGeometricComponent::Reset();
 }

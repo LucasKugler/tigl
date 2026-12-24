@@ -16,7 +16,7 @@
 // limitations under the License.
 
 #include <cassert>
-#include "CPACSEngine.h"
+#include "CCPACSEngine.h"
 #include "CPACSEngineNacelle.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -27,7 +27,7 @@ namespace tigl
 {
 namespace generated
 {
-    CPACSEngineNacelle::CPACSEngineNacelle(CPACSEngine* parent, CTiglUIDManager* uidMgr)
+    CPACSEngineNacelle::CPACSEngineNacelle(CCPACSEngine* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
         , m_fanCowl(this, m_uidMgr)
     {
@@ -40,12 +40,12 @@ namespace generated
         if (m_uidMgr) m_uidMgr->TryUnregisterObject(m_uID);
     }
 
-    const CPACSEngine* CPACSEngineNacelle::GetParent() const
+    const CCPACSEngine* CPACSEngineNacelle::GetParent() const
     {
         return m_parent;
     }
 
-    CPACSEngine* CPACSEngineNacelle::GetParent()
+    CCPACSEngine* CPACSEngineNacelle::GetParent()
     {
         return m_parent;
     }

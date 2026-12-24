@@ -23,7 +23,7 @@
 #include "CCPACSFuselage.h"
 #include "CNamedShape.h"
 #include "generated/CPACSEngineMultiSectionNacelleGeometry.h"
-#include "generated/CPACSEngineNacelleSelection.h"
+#include "CCPACSEngineNacelleSelection.h"
 #include "generated/CPACSMultiSegmentShape.h"
 #include "generated/CPACSMultiSegmentShapes.h"
 

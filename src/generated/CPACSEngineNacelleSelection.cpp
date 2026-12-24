@@ -16,8 +16,8 @@
 // limitations under the License.
 
 #include <cassert>
+#include "CCPACSEngine.h"
 #include "CCPACSEnginePosition.h"
-#include "CPACSEngine.h"
 #include "CPACSEngineNacelleSelection.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -29,12 +29,12 @@ namespace tigl
 {
 namespace generated
 {
-    CPACSEngineNacelleSelection::CPACSEngineNacelleSelection(CPACSEngine* parent, CTiglUIDManager* uidMgr)
+    CPACSEngineNacelleSelection::CPACSEngineNacelleSelection(CCPACSEngine* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
     {
         //assert(parent != NULL);
         m_parent = parent;
-        m_parentType = &typeid(CPACSEngine);
+        m_parentType = &typeid(CCPACSEngine);
     }
 
     CPACSEngineNacelleSelection::CPACSEngineNacelleSelection(CCPACSEnginePosition* parent, CTiglUIDManager* uidMgr)
@@ -55,8 +55,8 @@ namespace generated
     const CTiglUIDObject* CPACSEngineNacelleSelection::GetNextUIDParent() const
     {
         if (m_parent) {
-            if (IsParent<CPACSEngine>()) {
-                return GetParent<CPACSEngine>();
+            if (IsParent<CCPACSEngine>()) {
+                return GetParent<CCPACSEngine>();
             }
             if (IsParent<CCPACSEnginePosition>()) {
                 return GetParent<CCPACSEnginePosition>();
@@ -68,8 +68,8 @@ namespace generated
     CTiglUIDObject* CPACSEngineNacelleSelection::GetNextUIDParent()
     {
         if (m_parent) {
-            if (IsParent<CPACSEngine>()) {
-                return GetParent<CPACSEngine>();
+            if (IsParent<CCPACSEngine>()) {
+                return GetParent<CCPACSEngine>();
             }
             if (IsParent<CCPACSEnginePosition>()) {
                 return GetParent<CCPACSEnginePosition>();
@@ -107,7 +107,7 @@ namespace generated
 
         // read element polarNacelle
         if (tixi::TixiCheckElement(tixiHandle, xpath + "/polarNacelle")) {
-            m_polarNacelle_choice2 = boost::in_place(this, m_uidMgr);
+            m_polarNacelle_choice2 = boost::in_place(reinterpret_cast<CCPACSEngineNacelleSelection*>(this), m_uidMgr);
             try {
                 m_polarNacelle_choice2->ReadCPACS(tixiHandle, xpath + "/polarNacelle");
             } catch(const std::exception& e) {
@@ -118,7 +118,7 @@ namespace generated
 
         // read element multiSectionNacelle
         if (tixi::TixiCheckElement(tixiHandle, xpath + "/multiSectionNacelle")) {
-            m_multiSectionNacelle_choice3 = boost::in_place(this, m_uidMgr);
+            m_multiSectionNacelle_choice3 = boost::in_place(reinterpret_cast<CCPACSEngineNacelleSelection*>(this), m_uidMgr);
             try {
                 m_multiSectionNacelle_choice3->ReadCPACS(tixiHandle, xpath + "/multiSectionNacelle");
             } catch(const std::exception& e) {
@@ -252,7 +252,7 @@ namespace generated
     CPACSEnginePolarNacelleGeometry& CPACSEngineNacelleSelection::GetPolarNacelle_choice2(CreateIfNotExistsTag)
     {
         if (!m_polarNacelle_choice2)
-            m_polarNacelle_choice2 = boost::in_place(this, m_uidMgr);
+            m_polarNacelle_choice2 = boost::in_place(reinterpret_cast<CCPACSEngineNacelleSelection*>(this), m_uidMgr);
         return *m_polarNacelle_choice2;
     }
 
@@ -264,7 +264,7 @@ namespace generated
     CPACSEngineMultiSectionNacelleGeometry& CPACSEngineNacelleSelection::GetMultiSectionNacelle_choice3(CreateIfNotExistsTag)
     {
         if (!m_multiSectionNacelle_choice3)
-            m_multiSectionNacelle_choice3 = boost::in_place(this, m_uidMgr);
+            m_multiSectionNacelle_choice3 = boost::in_place(reinterpret_cast<CCPACSEngineNacelleSelection*>(this), m_uidMgr);
         return *m_multiSectionNacelle_choice3;
     }
 

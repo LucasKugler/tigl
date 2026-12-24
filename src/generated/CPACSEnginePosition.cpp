@@ -310,17 +310,17 @@ namespace generated
         return m_transformation;
     }
 
-    const boost::optional<CPACSEngineNacelleSelection>& CPACSEnginePosition::GetNacelleSelection() const
+    const boost::optional<CCPACSEngineNacelleSelection>& CPACSEnginePosition::GetNacelleSelection() const
     {
         return m_nacelleSelection;
     }
 
-    boost::optional<CPACSEngineNacelleSelection>& CPACSEnginePosition::GetNacelleSelection()
+    boost::optional<CCPACSEngineNacelleSelection>& CPACSEnginePosition::GetNacelleSelection()
     {
         return m_nacelleSelection;
     }
 
-    CPACSEngineNacelleSelection& CPACSEnginePosition::GetNacelleSelection(CreateIfNotExistsTag)
+    CCPACSEngineNacelleSelection& CPACSEnginePosition::GetNacelleSelection(CreateIfNotExistsTag)
     {
         if (!m_nacelleSelection)
             m_nacelleSelection = boost::in_place(reinterpret_cast<CCPACSEnginePosition*>(this), m_uidMgr);

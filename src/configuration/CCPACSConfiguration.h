@@ -42,7 +42,7 @@
 #include "CTiglMemoryPool.h"
 #include "CSharedPtr.h"
 #include "generated/CPACSProfiles.h"
-#include "generated/CPACSEngines.h"
+#include "CCPACSEngines.h"
 #include "generated/CPACSSystemElements.h"
 #include "generated/CPACSDeckElements.h"
 

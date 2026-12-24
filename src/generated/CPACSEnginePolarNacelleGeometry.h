@@ -32,12 +32,11 @@ namespace tigl
 {
 class CTiglUIDManager;
 class CTiglUIDObject;
+class CCPACSEngineNacelleDefinition;
+class CCPACSEngineNacelleSelection;
 
 namespace generated
 {
-    class CPACSEngineNacelleDefinition;
-    class CPACSEngineNacelleSelection;
-
     // This class is used in:
     // CPACSEngineNacelleDefinition
     // CPACSEngineNacelleSelection
@@ -53,8 +52,8 @@ namespace generated
     class CPACSEnginePolarNacelleGeometry
     {
     public:
-        TIGL_EXPORT CPACSEnginePolarNacelleGeometry(CPACSEngineNacelleDefinition* parent, CTiglUIDManager* uidMgr);
-        TIGL_EXPORT CPACSEnginePolarNacelleGeometry(CPACSEngineNacelleSelection* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEnginePolarNacelleGeometry(CCPACSEngineNacelleDefinition* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEnginePolarNacelleGeometry(CCPACSEngineNacelleSelection* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSEnginePolarNacelleGeometry();
 
@@ -67,7 +66,7 @@ namespace generated
         template<typename P>
         P* GetParent()
         {
-            static_assert(std::is_same<P, CPACSEngineNacelleDefinition>::value || std::is_same<P, CPACSEngineNacelleSelection>::value, "template argument for P is not a parent class of CPACSEnginePolarNacelleGeometry");
+            static_assert(std::is_same<P, CCPACSEngineNacelleDefinition>::value || std::is_same<P, CCPACSEngineNacelleSelection>::value, "template argument for P is not a parent class of CPACSEnginePolarNacelleGeometry");
             if (!IsParent<P>()) {
                 throw CTiglError("bad parent");
             }
@@ -77,7 +76,7 @@ namespace generated
         template<typename P>
         const P* GetParent() const
         {
-            static_assert(std::is_same<P, CPACSEngineNacelleDefinition>::value || std::is_same<P, CPACSEngineNacelleSelection>::value, "template argument for P is not a parent class of CPACSEnginePolarNacelleGeometry");
+            static_assert(std::is_same<P, CCPACSEngineNacelleDefinition>::value || std::is_same<P, CCPACSEngineNacelleSelection>::value, "template argument for P is not a parent class of CPACSEnginePolarNacelleGeometry");
             if (!IsParent<P>()) {
                 throw CTiglError("bad parent");
             }
@@ -134,6 +133,4 @@ namespace generated
 
 // Aliases in tigl namespace
 using CCPACSEnginePolarNacelleGeometry = generated::CPACSEnginePolarNacelleGeometry;
-using CCPACSEngineNacelleDefinition = generated::CPACSEngineNacelleDefinition;
-using CCPACSEngineNacelleSelection = generated::CPACSEngineNacelleSelection;
 } // namespace tigl

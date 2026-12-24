@@ -27,12 +27,11 @@ namespace tigl
 {
 class CTiglUIDManager;
 class CTiglUIDObject;
+class CCPACSEngineNacelleDefinition;
+class CCPACSEngine;
 
 namespace generated
 {
-    class CPACSEngineNacelleDefinition;
-    class CPACSEngine;
-
     // This class is used in:
     // CPACSEngine
 
@@ -44,13 +43,13 @@ namespace generated
     class CPACSEngineNacelles
     {
     public:
-        TIGL_EXPORT CPACSEngineNacelles(CPACSEngine* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEngineNacelles(CCPACSEngine* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSEngineNacelles();
 
-        TIGL_EXPORT CPACSEngine* GetParent();
+        TIGL_EXPORT CCPACSEngine* GetParent();
 
-        TIGL_EXPORT const CPACSEngine* GetParent() const;
+        TIGL_EXPORT const CCPACSEngine* GetParent() const;
 
         TIGL_EXPORT virtual CTiglUIDObject* GetNextUIDParent();
         TIGL_EXPORT virtual const CTiglUIDObject* GetNextUIDParent() const;
@@ -61,28 +60,28 @@ namespace generated
         TIGL_EXPORT virtual void ReadCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath);
         TIGL_EXPORT virtual void WriteCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath) const;
 
-        TIGL_EXPORT virtual const std::vector<std::unique_ptr<CPACSEngineNacelleDefinition>>& GetNacelles() const;
-        TIGL_EXPORT virtual std::vector<std::unique_ptr<CPACSEngineNacelleDefinition>>& GetNacelles();
+        TIGL_EXPORT virtual const std::vector<std::unique_ptr<CCPACSEngineNacelleDefinition>>& GetNacelles() const;
+        TIGL_EXPORT virtual std::vector<std::unique_ptr<CCPACSEngineNacelleDefinition>>& GetNacelles();
 
         TIGL_EXPORT virtual size_t GetNacelleCount() const;
         TIGL_EXPORT virtual size_t GetNacelleIndex(const std::string& UID) const;
 
-        TIGL_EXPORT virtual const CPACSEngineNacelleDefinition& GetNacelle(size_t index) const;
-        TIGL_EXPORT virtual CPACSEngineNacelleDefinition& GetNacelle(size_t index);
+        TIGL_EXPORT virtual const CCPACSEngineNacelleDefinition& GetNacelle(size_t index) const;
+        TIGL_EXPORT virtual CCPACSEngineNacelleDefinition& GetNacelle(size_t index);
 
-        TIGL_EXPORT virtual const CPACSEngineNacelleDefinition& GetNacelle(const std::string& UID) const;
-        TIGL_EXPORT virtual CPACSEngineNacelleDefinition& GetNacelle(const std::string& UID);
+        TIGL_EXPORT virtual const CCPACSEngineNacelleDefinition& GetNacelle(const std::string& UID) const;
+        TIGL_EXPORT virtual CCPACSEngineNacelleDefinition& GetNacelle(const std::string& UID);
 
-        TIGL_EXPORT virtual CPACSEngineNacelleDefinition& AddNacelle();
-        TIGL_EXPORT virtual void RemoveNacelle(CPACSEngineNacelleDefinition& ref);
+        TIGL_EXPORT virtual CCPACSEngineNacelleDefinition& AddNacelle();
+        TIGL_EXPORT virtual void RemoveNacelle(CCPACSEngineNacelleDefinition& ref);
 
     protected:
-        CPACSEngine* m_parent;
+        CCPACSEngine* m_parent;
 
         CTiglUIDManager* m_uidMgr;
 
         /// Nacelle definition
-        std::vector<std::unique_ptr<CPACSEngineNacelleDefinition>> m_nacelles;
+        std::vector<std::unique_ptr<CCPACSEngineNacelleDefinition>> m_nacelles;
 
     private:
         CPACSEngineNacelles(const CPACSEngineNacelles&) = delete;
@@ -93,8 +92,5 @@ namespace generated
     };
 } // namespace generated
 
-// Aliases in tigl namespace
-using CCPACSEngineNacelles = generated::CPACSEngineNacelles;
-using CCPACSEngineNacelleDefinition = generated::CPACSEngineNacelleDefinition;
-using CCPACSEngine = generated::CPACSEngine;
+// CPACSEngineNacelles is customized, use type CCPACSEngineNacelles directly
 } // namespace tigl

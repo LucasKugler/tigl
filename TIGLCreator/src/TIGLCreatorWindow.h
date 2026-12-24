@@ -39,7 +39,6 @@ namespace cpcr { class CPACSTreeItem; }
 class QAction;
 class QLabel;
 class QMenu;
-class QFileSystemWatcher;
 class TIGLCreatorLogHistory;
 class TIGLCreatorLogRedirection;
 class TIGLCreatorLightSourceManager;
@@ -77,7 +76,8 @@ signals:
      void windowInitialized();
 
 public slots:
-    void openFile(const QString& fileName, const QString& config_uid="");
+    bool openFile(const QString& fileName, const QString& config_uid="");
+    bool reopenFile();
     void openNewFile(const QString& templatePath);
     void openScript(const QString& scriptFileName);
     bool exportFile(const QString &fileName);
@@ -101,7 +101,6 @@ private slots:
     void updateMenus();
     void newFile();
     void open();
-    void reopenFile();
     void openScript();
     void openRecentFile();
     void exportDialog();
@@ -136,6 +135,9 @@ private slots:
 private:
     void connectSignals();
     void connectConfiguration();
+    bool confirmDiscardChanges();
+    void detachCurrentConfiguration();
+    void destroyCurrentConfiguration();
     void createMenus();
     void updateRecentFileActions();
     void setCurrentFile(const QString &);
@@ -159,16 +161,15 @@ private:
 
     TIGLCreatorDocument* cpacsConfiguration;
     QFileInfo currentFile;
+    QString currentConfigUid;
     QString controlFileName;
     QString preferredTitle;
-    QFileSystemWatcher *watcher;
     class QDebugStream * stdoutStream, * errorStream;
     CSharedPtr<TIGLCreatorLogHistory> logHistory;
     CSharedPtr<TIGLCreatorLogRedirection> logDirect;
     class TIGLScriptEngine * scriptEngine;
     class TIGLCreatorSettingsDialog * settingsDialog;
     class TIGLCreatorSettings * tiglCreatorSettings;
-    class QTimer * openTimer;
     class QUndoStack* undoStack;
 
     bool suppressErrors{false};

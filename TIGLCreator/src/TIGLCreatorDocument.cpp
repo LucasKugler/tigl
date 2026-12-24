@@ -208,8 +208,8 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfigurationFromFile(const QString
 
     TixiDocumentHandle tixiHandle = -1;
 
-    char* cfileName    = strdup((const char*)fileName.toLatin1());
-    ReturnCode tixiRet = tixiOpenDocument(cfileName, &tixiHandle);
+    const std::string fileNameStd = fileName.toStdString();
+    ReturnCode tixiRet = tixiOpenDocument(fileNameStd.c_str(), &tixiHandle);
     if (tixiRet != SUCCESS) {
         displayError(QString("Error in function <u>tixiOpenDocument</u> when opening <br>file <i>" + fileName +
                              "</i>. Error code: %1")
@@ -228,8 +228,24 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfiguration(TixiDocumentHandle& t
     // read configuration names
     int countAircrafts   = 0;
     int countRotorcrafts = 0;
-    tixiRet              = tixiGetNamedChildrenCount(tixiHandle, CPACS_XPATH_AIRCRAFT, "model", &countAircrafts);
-    tixiRet              = tixiGetNamedChildrenCount(tixiHandle, CPACS_XPATH_ROTORCRAFT, "model", &countRotorcrafts);
+    if (tixiCheckElement(tixiHandle, CPACS_XPATH_AIRCRAFT) == SUCCESS) {
+        tixiRet = tixiGetNamedChildrenCount(tixiHandle, CPACS_XPATH_AIRCRAFT, "model", &countAircrafts);
+        if (tixiRet != SUCCESS) {
+            tixiCloseDocument(tixiHandle);
+            m_cpacsHandle = -1;
+            displayError(QString("Cannot read aircraft models. TIXI error code: %1").arg(tixiRet), "TIXI Error");
+            return TIGL_XML_ERROR;
+        }
+    }
+    if (tixiCheckElement(tixiHandle, CPACS_XPATH_ROTORCRAFT) == SUCCESS) {
+        tixiRet = tixiGetNamedChildrenCount(tixiHandle, CPACS_XPATH_ROTORCRAFT, "model", &countRotorcrafts);
+        if (tixiRet != SUCCESS) {
+            tixiCloseDocument(tixiHandle);
+            m_cpacsHandle = -1;
+            displayError(QString("Cannot read rotorcraft models. TIXI error code: %1").arg(tixiRet), "TIXI Error");
+            return TIGL_XML_ERROR;
+        }
+    }
     for (int i = 0; i < countAircrafts; i++) {
         char* text;
         std::stringstream xpath;
@@ -239,6 +255,8 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfiguration(TixiDocumentHandle& t
             configurations << text;
         }
         else {
+            tixiCloseDocument(tixiHandle);
+            m_cpacsHandle = -1;
             displayError(QString("Error: missing uID for aircraft model %1!").arg(i), "TIXI Error");
             return TIGL_OPEN_FAILED;
         }
@@ -252,6 +270,8 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfiguration(TixiDocumentHandle& t
             configurations << text;
         }
         else {
+            tixiCloseDocument(tixiHandle);
+            m_cpacsHandle = -1;
             displayError(QString("Error: missing uID for rotorcraft model %1!").arg(i), "TIXI Error");
             return TIGL_OPEN_FAILED;
         }
@@ -265,6 +285,14 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfiguration(TixiDocumentHandle& t
         tiglSetDebugDataDirectory((QFileInfo(fileName).dir().path().toStdString() + "/CrashInfo").c_str());
     }
 
+    if (!config_uid.isEmpty() && tixiUIDCheckExists(tixiHandle, config_uid.toStdString().c_str()) != SUCCESS) {
+        tixiCloseDocument(tixiHandle);
+        m_cpacsHandle = -1;
+        displayError(QString("Cannot open configuration '%1'. The UID is missing or not unique.").arg(config_uid),
+                     "Error while reading in CPACS configuration");
+        return TIGL_OPEN_FAILED;
+    }
+
     // Get configuration from user and open with TIGL
     TiglReturnCode tiglRet = TIGL_UNINITIALIZED;
     if (countRotorcrafts + countAircrafts == 0) {
@@ -272,6 +300,10 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfiguration(TixiDocumentHandle& t
         if (!fileName.isEmpty()) {
             loadedConfigurationFileName = fileName;
         }
+        tixiCloseDocument(tixiHandle);
+        m_cpacsHandle = -1;
+        displayError("No CPACS aircraft or rotorcraft model was found.",
+                     "Error while reading in CPACS configuration");
         return TIGL_UNINITIALIZED;
     }
     else if (countRotorcrafts + countAircrafts == 1) {
@@ -297,7 +329,14 @@ TiglReturnCode TIGLCreatorDocument::openCpacsConfiguration(TixiDocumentHandle& t
                      "Error while reading in CPACS configuration");
         return tiglRet;
     }
-    drawConfiguration();
+
+    if (!drawConfiguration()) {
+        app->getScene()->deleteAllObjects();
+        closeCpacsConfiguration();
+        return TIGL_OPEN_FAILED;
+    }
+
+    loadedConfigurationUid = QString::fromStdString(GetConfiguration().GetUID());
     if (!fileName.isEmpty()) {
         loadedConfigurationFileName = fileName;
     }
@@ -324,19 +363,28 @@ void TIGLCreatorDocument::closeCpacsConfiguration()
 }
 
 /**
- * Re-reads the CPACS configuration.
+ * Replaces the current CPACS configuration with the file contents.
+ * Returns false and leaves no active configuration if reloading or drawing fails.
  */
-void TIGLCreatorDocument::updateConfiguration()
+bool TIGLCreatorDocument::updateConfiguration()
 {
-    // Right now, we just close the tigl session and open a new one
-    if (!loadedConfigurationFileName.isEmpty()) {
-        START_COMMAND()
-        tiglCloseCPACSConfiguration(m_cpacsHandle);
-        m_cpacsHandle = -1;
-        app->getScene()->deleteAllObjects();
-        openCpacsConfigurationFromFile(loadedConfigurationFileName);
-        emit documentUpdated(m_cpacsHandle);
+    if (loadedConfigurationFileName.isEmpty() || loadedConfigurationUid.isEmpty()) {
+        return false;
     }
+
+    START_COMMAND()
+
+    closeCpacsConfiguration();
+    app->getScene()->deleteAllObjects();
+
+    const TiglReturnCode result = openCpacsConfigurationFromFile(loadedConfigurationFileName, loadedConfigurationUid);
+    if (result != TIGL_SUCCESS) {
+        app->getScene()->deleteAllObjects();
+        return false;
+    }
+
+    emit documentUpdated(m_cpacsHandle);
+    return true;
 }
 
 // Returns the CPACS configuration
@@ -354,6 +402,16 @@ QString TIGLCreatorDocument::GetLoadedConfigurationFileName() const
 void TIGLCreatorDocument::SetLoadedConfigurationFileName(const QString& configurationFileName)
 {
     loadedConfigurationFileName = configurationFileName;
+}
+
+QString TIGLCreatorDocument::GetLoadedConfigurationUid() const
+{
+    return loadedConfigurationUid;
+}
+
+void TIGLCreatorDocument::SetLoadedConfigurationUid(const QString& configurationUid)
+{
+    loadedConfigurationUid = configurationUid;
 }
 
 // creates triangulation of shape
@@ -788,9 +846,9 @@ QString TIGLCreatorDocument::dlgGetFuselageProfileSelection()
     }
 }
 
-void TIGLCreatorDocument::drawComponentByUID(const QString& uid)
+bool TIGLCreatorDocument::drawComponentByUID(const QString& uid)
 {
-    typedef void (TIGLCreatorDocument::*Callback)(const QString&);
+    typedef bool (TIGLCreatorDocument::*Callback)(const QString&);
     typedef std::map<TiglGeometricComponentType, Callback> CallbackMap;
 
     // define some component specific draw commands
@@ -805,12 +863,15 @@ void TIGLCreatorDocument::drawComponentByUID(const QString& uid)
             auto found = callbacks.find(component.GetComponentType());
             if (found != callbacks.end()) {
                 // call the draw function
-                (this->*found->second)(uid);
-                return;
+                return (this->*found->second)(uid);
             }
 
             if (!app->getScene()->GetShapeManager().HasShapeEntry(uid.toStdString())) {
                 PNamedShape loft = component.GetLoft();
+                if (!loft) {
+                    displayError("Cannot display \"" + uid + "\": the component has no valid loft.");
+                    return false;
+                }
 
                 if (loft) {
                     double opacity = 0;
@@ -840,13 +901,17 @@ void TIGLCreatorDocument::drawComponentByUID(const QString& uid)
                 }
             }
             else {
+                PNamedShape loft = component.GetLoft();
+                if (!loft) {
+                    displayError("Cannot display \"" + uid + "\": the component has no valid loft.");
+                    return false;
+                }
                 IObjectList objects = app->getScene()->GetShapeManager().GetIObjectsFromShapeName(uid.toStdString());
                 if (objects.empty()) {
                     throw tigl::CTiglError("No object found for component with uid \"" + uid.toStdString() + "\"");
-                    return;
                 }
-                if (objects[0]->Shape() != component.GetLoft()->Shape()) {
-                    objects[0]->SetShape(component.GetLoft()->Shape());
+                if (objects[0]->Shape() != loft->Shape()) {
+                    objects[0]->SetShape(loft->Shape());
                 }
                 if (objects.size() > 1) {
                     auto* geometricComp = dynamic_cast<tigl::CTiglAbstractGeometricComponent*>(&component);
@@ -872,7 +937,9 @@ void TIGLCreatorDocument::drawComponentByUID(const QString& uid)
                 }
                 app->getScene()->getViewer()->Update();
             }
+            return true;
         }
+        return false;
     }
     catch (tigl::CTiglError& err) {
         displayError("Cannot display \"" + uid + "\": " + err.what());
@@ -883,6 +950,7 @@ void TIGLCreatorDocument::drawComponentByUID(const QString& uid)
     catch (...) {
         displayError("Cannot display \"" + uid + "\": unknown error.");
     }
+    return false;
 }
 
 void TIGLCreatorDocument::drawControlPointNet()
@@ -993,11 +1061,8 @@ void TIGLCreatorDocument::drawControlPointNetByUID(const QString& uid)
     }
 }
 
-void TIGLCreatorDocument::drawConfiguration(bool withDuctCutouts)
+bool TIGLCreatorDocument::drawConfiguration(bool withDuctCutouts)
 {
-    removeAirfoil();
-    tiglConfigurationSetWithDuctCutouts(m_cpacsHandle, (TiglBoolean)withDuctCutouts);
-
     std::vector<TiglGeometricComponentType> shapesToDraw;
     shapesToDraw.push_back(TIGL_COMPONENT_FUSELAGE);
     shapesToDraw.push_back(TIGL_COMPONENT_WING);
@@ -1007,9 +1072,14 @@ void TIGLCreatorDocument::drawConfiguration(bool withDuctCutouts)
     shapesToDraw.push_back(TIGL_COMPONENT_EXTERNAL_OBJECT);
 
     try {
+        removeAirfoil();
+        const TiglReturnCode result = tiglConfigurationSetWithDuctCutouts(m_cpacsHandle, (TiglBoolean)withDuctCutouts);
+        if (result != TIGL_SUCCESS) {
+            displayTiglError("Cannot set configuration drawing options", result);
+            return false;
+        }
 
         tigl::CTiglUIDManager& uidMgr = GetConfiguration().GetUIDManager();
-
         const tigl::ShapeContainerType& container = uidMgr.GetShapeContainer();
 
         for (const auto& it : container) {
@@ -1020,10 +1090,12 @@ void TIGLCreatorDocument::drawConfiguration(bool withDuctCutouts)
             }
 
             if (std::find(shapesToDraw.begin(), shapesToDraw.end(), component->GetComponentType()) !=
-                shapesToDraw.end()) {
-                drawComponentByUID(component->GetDefaultedUID().c_str());
+                    shapesToDraw.end() &&
+                !drawComponentByUID(component->GetDefaultedUID().c_str())) {
+                return false;
             }
         }
+        return true;
     }
     catch (tigl::CTiglError& err) {
         displayError(err.what());
@@ -1034,12 +1106,15 @@ void TIGLCreatorDocument::drawConfiguration(bool withDuctCutouts)
     catch (...) {
         displayError("Unknown error.");
     }
+    return false;
 }
 
 void TIGLCreatorDocument::drawConfigurationWithDuctCutouts()
 {
     app->getScene()->deleteAllObjects();
-    drawConfiguration(true);
+    if (!drawConfiguration(true)) {
+        app->getScene()->deleteAllObjects();
+    }
 }
 
 void TIGLCreatorDocument::drawWingProfiles()
@@ -2957,59 +3032,72 @@ void TIGLCreatorDocument::drawRotorBladeShells(const QString& Uid)
     }
 }
 
-void TIGLCreatorDocument::drawRotorByUID(const QString& uid)
+bool TIGLCreatorDocument::drawRotorByUID(const QString& uid)
 {
-    removeAirfoil();
-    QString rotorUid = dlgGetRotorSelection(uid);
-    if (rotorUid == "") {
-        return;
+    try {
+        removeAirfoil();
+        QString rotorUid = dlgGetRotorSelection(uid);
+        if (rotorUid == "") {
+            return false;
+        }
+
+        START_COMMAND()
+        tigl::CCPACSRotor& rotor = GetConfiguration().GetRotor(rotorUid.toStdString());
+        if (!app->getScene()->GetShapeManager().HasShapeEntry(rotorUid.toStdString())) {
+            // Draw segment loft
+            app->getScene()->displayShape(rotor.GetLoft(), true, Quantity_NOC_RotorCol);
+
+            // Draw rotor disk
+            TopoDS_Shape rotorDisk = rotor.GetRotorDisk()->Shape();
+            auto shape = app->getScene()->displayShape(rotorDisk, true, Quantity_NOC_RotorCol, 0.9);
+            app->getScene()->GetShapeManager().addObject(rotorUid.toStdString(), shape);
+
+            if (rotor.GetSymmetryAxis() == TIGL_NO_SYMMETRY) {
+                return true;
+            }
+
+            // Draw mirrored rotor
+            shape = app->getScene()->displayShape(rotor.GetMirroredLoft()->Shape(), false, Quantity_NOC_MirrRotorCol);
+            app->getScene()->GetShapeManager().addObject(rotorUid.toStdString(), shape);
+
+            // Draw mirrored rotor disk
+            gp_Ax2 mirrorPlane;
+            if (rotor.GetSymmetryAxis() == TIGL_X_Z_PLANE) {
+                mirrorPlane = gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0., 1., 0.));
+            }
+            else if (rotor.GetSymmetryAxis() == TIGL_X_Y_PLANE) {
+                mirrorPlane = gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0., 0., 1.));
+            }
+            else if (rotor.GetSymmetryAxis() == TIGL_Y_Z_PLANE) {
+                mirrorPlane = gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(1., 0., 0.));
+            }
+            gp_Trsf theTransformation;
+            theTransformation.SetMirror(mirrorPlane);
+            BRepBuilderAPI_Transform myBRepTransformation(rotorDisk, theTransformation);
+            const TopoDS_Shape& mirrRotorDisk = myBRepTransformation.Shape();
+
+            shape = app->getScene()->displayShape(mirrRotorDisk, true, Quantity_NOC_MirrRotorCol, 0.9);
+            app->getScene()->GetShapeManager().addObject(rotorUid.toStdString(), shape);
+        }
+        else {
+            IObjectList objects = app->getScene()->GetShapeManager().GetIObjectsFromShapeName(rotorUid.toStdString());
+            for (auto& obj : objects) {
+                app->getScene()->getContext()->Display(obj, Standard_False);
+            }
+            app->getScene()->getViewer()->Update();
+        }
+        return true;
     }
-
-    START_COMMAND()
-    tigl::CCPACSRotor& rotor = GetConfiguration().GetRotor(rotorUid.toStdString());
-    if (!app->getScene()->GetShapeManager().HasShapeEntry(rotorUid.toStdString())) {
-        // Draw segment loft
-        app->getScene()->displayShape(rotor.GetLoft(), true, Quantity_NOC_RotorCol);
-
-        // Draw rotor disk
-        TopoDS_Shape rotorDisk = rotor.GetRotorDisk()->Shape();
-        auto shape = app->getScene()->displayShape(rotorDisk, true, Quantity_NOC_RotorCol, 0.9);
-        app->getScene()->GetShapeManager().addObject(rotorUid.toStdString(), shape);
-
-        if (rotor.GetSymmetryAxis() == TIGL_NO_SYMMETRY) {
-            return;
-        }
-
-        // Draw mirrored rotor
-        shape = app->getScene()->displayShape(rotor.GetMirroredLoft()->Shape(), false, Quantity_NOC_MirrRotorCol);
-        app->getScene()->GetShapeManager().addObject(rotorUid.toStdString(), shape);
-
-        // Draw mirrored rotor disk
-        gp_Ax2 mirrorPlane;
-        if (rotor.GetSymmetryAxis() == TIGL_X_Z_PLANE) {
-            mirrorPlane = gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0., 1., 0.));
-        }
-        else if (rotor.GetSymmetryAxis() == TIGL_X_Y_PLANE) {
-            mirrorPlane = gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0., 0., 1.));
-        }
-        else if (rotor.GetSymmetryAxis() == TIGL_Y_Z_PLANE) {
-            mirrorPlane = gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(1., 0., 0.));
-        }
-        gp_Trsf theTransformation;
-        theTransformation.SetMirror(mirrorPlane);
-        BRepBuilderAPI_Transform myBRepTransformation(rotorDisk, theTransformation);
-        const TopoDS_Shape& mirrRotorDisk = myBRepTransformation.Shape();
-
-        shape = app->getScene()->displayShape(mirrRotorDisk, true, Quantity_NOC_MirrRotorCol, 0.9);
-        app->getScene()->GetShapeManager().addObject(rotorUid.toStdString(), shape);
+    catch (tigl::CTiglError& err) {
+        displayError("Cannot display \"" + uid + "\": " + err.what());
     }
-    else {
-        IObjectList objects = app->getScene()->GetShapeManager().GetIObjectsFromShapeName(rotorUid.toStdString());
-        for (auto& obj : objects) {
-            app->getScene()->getContext()->Display(obj, Standard_False);
-        }
-        app->getScene()->getViewer()->Update();
+    catch (const Standard_Failure& err) {
+        displayError("Cannot display \"" + uid + "\": " + err.GetMessageString());
     }
+    catch (...) {
+        displayError("Cannot display \"" + uid + "\": unknown error.");
+    }
+    return false;
 }
 
 void TIGLCreatorDocument::drawRotor()
@@ -3559,24 +3647,15 @@ void TIGLCreatorDocument::updateCpacsConfigurationFromString(const std::string& 
 
     START_COMMAND();
 
-    std::string modelUID = GetConfiguration().GetUID();
+    const std::string modelUID = GetConfiguration().GetUID();
+    const std::string cpacsPath = GetLoadedConfigurationFileName().toStdString();
 
-    //save filepath from old configuration
-    auto cCPACSPath = GetLoadedConfigurationFileName().toStdString();
-
-    tiglCloseCPACSConfiguration(m_cpacsHandle);
-    m_cpacsHandle = -1;
+    closeCpacsConfiguration();
     app->getScene()->deleteAllObjects();
-
-    QStringList configurations;
     app->getScene()->getContext()->SetDisplayMode(AIS_Shaded, Standard_False);
+
     TixiDocumentHandle tixiHandle = -1;
-
     ReturnCode tixiRet = tixiImportFromString(tixiContent.c_str(), &tixiHandle);
-
-    //set future filepath for new configuration to former config-path
-    tixiSetDocumentPath(tixiHandle, cCPACSPath.c_str());
-
     if (tixiRet != SUCCESS) {
         displayError(QString("TIGLCreatorDocument::updateCpacsConfigurationFromString: Error in function "
                              "<u>tixiOpenDocument</u> when importing the string Error code: %1")
@@ -3585,9 +3664,18 @@ void TIGLCreatorDocument::updateCpacsConfigurationFromString(const std::string& 
         return;
     }
 
-    TiglReturnCode tiglRet = TIGL_UNINITIALIZED;
-    tiglRet                = tiglOpenCPACSConfiguration(tixiHandle, modelUID.c_str(), &m_cpacsHandle);
+    // Set the future filepath for the new configuration to the former config path.
+    tixiSetDocumentPath(tixiHandle, cpacsPath.c_str());
 
+    if (tixiUIDCheckExists(tixiHandle, modelUID.c_str()) != SUCCESS) {
+        tixiCloseDocument(tixiHandle);
+        displayError(QString("Cannot restore configuration '%1'. The UID is missing or not unique.")
+                         .arg(QString::fromStdString(modelUID)),
+                     "Error while reading in CPACS configuration");
+        return;
+    }
+
+    const TiglReturnCode tiglRet = tiglOpenCPACSConfiguration(tixiHandle, modelUID.c_str(), &m_cpacsHandle);
     if (tiglRet != TIGL_SUCCESS) {
         tixiCloseDocument(tixiHandle);
         m_cpacsHandle = -1;
@@ -3598,6 +3686,12 @@ void TIGLCreatorDocument::updateCpacsConfigurationFromString(const std::string& 
         return;
     }
 
-    drawConfiguration();
+    if (!drawConfiguration()) {
+        app->getScene()->deleteAllObjects();
+        closeCpacsConfiguration();
+        return;
+    }
+
+    loadedConfigurationUid = QString::fromStdString(modelUID);
     emit documentUpdated(m_cpacsHandle);
 }

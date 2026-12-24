@@ -205,8 +205,8 @@ void InteractiveShapeManager::clear()
 void InteractiveShapeManager::removeAllObjects()
 {
     // Unlike clear(), keep _symmetryVisible: it is a per-uid user preference that must
-    // survive a delete-and-redraw cycle of the same configuration (e.g. undo/redo, or the
-    // file-watcher-triggered reload after an edit), not just a config being closed.
+    // survive a delete-and-redraw cycle of the same configuration (e.g. undo/redo or a
+    // manual file refresh), not just a config being closed.
     _shapeEntries.clear();
     _names.clear();
 }

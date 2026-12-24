@@ -70,7 +70,7 @@ void ModificatorModel::setCPACSConfiguration(TIGLCreatorDocument* newDoc)
     profilesDB.cleanConfigProfiles();
     if (configurationIsSet()) {
         // when doc is destroyed, this connection is also destroyed
-        connect(doc, SIGNAL(documentUpdated(TiglCPACSConfigurationHandle)), this, SLOT(resetTree()));
+        connect(doc, SIGNAL(documentUpdated(TiglCPACSConfigurationHandle)), this, SLOT(resetTree()), Qt::UniqueConnection);
         profilesDB.setConfigProfiles(doc->GetConfiguration().GetProfiles());
     }
 }

@@ -17,6 +17,7 @@
 
 #include <cassert>
 #include "CPACSElementGeometry.h"
+#include "CPACSEngineMultiSectionNacelleGeometry.h"
 #include "CPACSMultiSegmentShape.h"
 #include "CPACSMultiSegmentShapes.h"
 #include "CTiglError.h"
@@ -34,26 +35,30 @@ namespace generated
     {
         //assert(parent != NULL);
         m_parent = parent;
+        m_parentType = &typeid(CPACSElementGeometry);
+    }
+
+    CPACSMultiSegmentShapes::CPACSMultiSegmentShapes(CPACSEngineMultiSectionNacelleGeometry* parent, CTiglUIDManager* uidMgr)
+        : m_uidMgr(uidMgr)
+    {
+        //assert(parent != NULL);
+        m_parent = parent;
+        m_parentType = &typeid(CPACSEngineMultiSectionNacelleGeometry);
     }
 
     CPACSMultiSegmentShapes::~CPACSMultiSegmentShapes()
     {
     }
 
-    const CPACSElementGeometry* CPACSMultiSegmentShapes::GetParent() const
-    {
-        return m_parent;
-    }
-
-    CPACSElementGeometry* CPACSMultiSegmentShapes::GetParent()
-    {
-        return m_parent;
-    }
-
     const CTiglUIDObject* CPACSMultiSegmentShapes::GetNextUIDParent() const
     {
         if (m_parent) {
-            return m_parent->GetNextUIDParent();
+            if (IsParent<CPACSElementGeometry>()) {
+                return GetParent<CPACSElementGeometry>()->GetNextUIDParent();
+            }
+            if (IsParent<CPACSEngineMultiSectionNacelleGeometry>()) {
+                return GetParent<CPACSEngineMultiSectionNacelleGeometry>()->GetNextUIDParent();
+            }
         }
         return nullptr;
     }
@@ -61,7 +66,12 @@ namespace generated
     CTiglUIDObject* CPACSMultiSegmentShapes::GetNextUIDParent()
     {
         if (m_parent) {
-            return m_parent->GetNextUIDParent();
+            if (IsParent<CPACSElementGeometry>()) {
+                return GetParent<CPACSElementGeometry>()->GetNextUIDParent();
+            }
+            if (IsParent<CPACSEngineMultiSectionNacelleGeometry>()) {
+                return GetParent<CPACSEngineMultiSectionNacelleGeometry>()->GetNextUIDParent();
+            }
         }
         return nullptr;
     }

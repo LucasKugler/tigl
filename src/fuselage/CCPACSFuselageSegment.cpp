@@ -213,6 +213,13 @@ bool CCPACSFuselageSegment::IsIndependentGeometry() const
     return !m_parent->IsParent<generated::CPACSMultiSegmentShape>();
 }
 
+void CCPACSFuselageSegment::InvalidateContext() const
+{
+    CTiglAbstractSegment<CCPACSFuselageSegment>::Reset();
+    surfacePropertiesCache.clear();
+    surfaceCache.clear();
+}
+
 void CCPACSFuselageSegment::SetFromElementUID(const std::string& value) {
     generated::CPACSFuselageSegment::SetFromElementUID(value);
     startConnection = CTiglFuselageConnection(m_fromElementUID, this);

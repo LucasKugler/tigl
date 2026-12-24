@@ -22,12 +22,16 @@
 
 namespace tigl {
 
+class CCPACSConfiguration;
+
 class CCPACSEnginePosition : public generated::CPACSEnginePosition, public CTiglRelativelyPositionedComponent
 {
 public:
     TIGL_EXPORT CCPACSEnginePosition(CCPACSEnginePositions* parent, CTiglUIDManager* uidMgr);
 
     TIGL_EXPORT std::string GetDefaultedUID() const override;
+
+    TIGL_EXPORT const CCPACSConfiguration& GetConfiguration() const;
 
     TIGL_EXPORT TiglGeometricComponentType GetComponentType() const override { return TIGL_COMPONENT_ENGINE_NACELLE; }
     TIGL_EXPORT TiglGeometricComponentIntent GetComponentIntent() const override { return TIGL_INTENT_PHYSICAL; }

@@ -150,12 +150,26 @@ void CCPACSFuselageSegments::ReorderSegments()
 
 void CCPACSFuselageSegments::SetReferenceParent(CTiglRelativelyPositionedComponent const* refParent) const
 {
-    m_refParentPtr = refParent;
+    if (m_refParentPtr != refParent) {
+        m_refParentPtr = refParent;
+        InvalidateContext();
+    }
 }
 
 void CCPACSFuselageSegments::SetConfiguration(CCPACSConfiguration const* cfg) const
 {
-    m_refParentCfg = cfg;
+    if (m_refParentCfg != cfg) {
+        m_refParentCfg = cfg;
+        InvalidateContext();
+    }
+}
+
+void CCPACSFuselageSegments::InvalidateContext() const
+{
+    for (int i = 1; i <= GetSegmentCount(); ++i) {
+        GetSegment(i).InvalidateContext();
+    }
+    guideCurves.clear();
 }
 
 void CCPACSFuselageSegments::BuildGuideCurves(TopoDS_Compound& cache) const

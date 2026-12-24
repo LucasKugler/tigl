@@ -16,6 +16,8 @@
 
 
 #include "CCPACSPoint.h"
+#include "CCPACSTransformation.h"
+#include "CCPACSTransformationSE3.h"
 #include "CTiglUIDManager.h"
 
 namespace tigl
@@ -117,6 +119,17 @@ void CCPACSPoint::SetZ(const boost::optional<double>& value)
 
 void CCPACSPoint::InvalidateImpl(const boost::optional<std::string>& source) const
 {
+    // GetNextUIDParent skips transformations without a UID. Invalidate the
+    // transformation directly in that case so its matrix cache is also cleared.
+    if (IsParent<CCPACSTransformation>()) {
+        GetParent<CCPACSTransformation>()->Invalidate(GetUID());
+        return;
+    }
+    if (IsParent<CCPACSTransformationSE3>()) {
+        GetParent<CCPACSTransformationSE3>()->Invalidate(GetUID());
+        return;
+    }
+
     const CTiglUIDObject* parent = GetNextUIDParent();
     if (parent) {
         parent->Invalidate(GetUID());

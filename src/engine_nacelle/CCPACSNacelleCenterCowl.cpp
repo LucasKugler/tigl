@@ -40,6 +40,10 @@ CCPACSNacelleCenterCowl::CCPACSNacelleCenterCowl(CCPACSEngineNacelle* parent, CT
     : generated::CPACSNacelleCenterCowl(parent, uidMgr)
 {}
 
+CCPACSNacelleCenterCowl::CCPACSNacelleCenterCowl(CCPACSEnginePolarNacelleGeometry* parent, CTiglUIDManager* uidMgr)
+    : generated::CPACSNacelleCenterCowl(parent, uidMgr)
+{}
+
 
 PNamedShape CCPACSNacelleCenterCowl::BuildLoft() const
 {

@@ -21,6 +21,7 @@
 #include <boost/utility/in_place_factory.hpp>
 #include <CCPACSFuselageSections.h>
 #include <CCPACSFuselageSegments.h>
+#include <CCPACSPositionings.h>
 #include <CCPACSTransformationSE3.h>
 #include <string>
 #include <tixi.h>
@@ -42,7 +43,7 @@ namespace generated
     /// @brief Multi-segment shape
     /// 
     /// A multi-segment shape is generated as a solid loft based on the provided sections and segments.
-    /// The sections define the profile stations, while the segments define their connectivity and guide curves.
+    /// The sections define the profile stations, optionally placed by positionings, while the segments define their connectivity and guide curves.
     /// 
     class CPACSMultiSegmentShape
     {
@@ -70,11 +71,17 @@ namespace generated
         TIGL_EXPORT virtual const CCPACSFuselageSections& GetSections() const;
         TIGL_EXPORT virtual CCPACSFuselageSections& GetSections();
 
+        TIGL_EXPORT virtual const boost::optional<CCPACSPositionings>& GetPositionings() const;
+        TIGL_EXPORT virtual boost::optional<CCPACSPositionings>& GetPositionings();
+
         TIGL_EXPORT virtual const CCPACSFuselageSegments& GetSegments() const;
         TIGL_EXPORT virtual CCPACSFuselageSegments& GetSegments();
 
         TIGL_EXPORT virtual const boost::optional<CCPACSTransformationSE3>& GetTransformation() const;
         TIGL_EXPORT virtual boost::optional<CCPACSTransformationSE3>& GetTransformation();
+
+        TIGL_EXPORT virtual CCPACSPositionings& GetPositionings(CreateIfNotExistsTag);
+        TIGL_EXPORT virtual void RemovePositionings();
 
         TIGL_EXPORT virtual CCPACSTransformationSE3& GetTransformation(CreateIfNotExistsTag);
         TIGL_EXPORT virtual void RemoveTransformation();
@@ -89,6 +96,9 @@ namespace generated
 
         /// Sections
         CCPACSFuselageSections                   m_sections;
+
+        /// Positionings of the sections
+        boost::optional<CCPACSPositionings>      m_positionings;
 
         /// Segments
         CCPACSFuselageSegments                   m_segments;

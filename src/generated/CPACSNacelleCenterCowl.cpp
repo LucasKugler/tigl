@@ -17,6 +17,7 @@
 
 #include <cassert>
 #include "CPACSEngineNacelle.h"
+#include "CPACSEnginePolarNacelleGeometry.h"
 #include "CPACSNacelleCenterCowl.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -33,6 +34,16 @@ namespace generated
     {
         //assert(parent != NULL);
         m_parent = parent;
+        m_parentType = &typeid(CPACSEngineNacelle);
+    }
+
+    CPACSNacelleCenterCowl::CPACSNacelleCenterCowl(CPACSEnginePolarNacelleGeometry* parent, CTiglUIDManager* uidMgr)
+        : m_uidMgr(uidMgr)
+        , m_xOffset(0)
+    {
+        //assert(parent != NULL);
+        m_parent = parent;
+        m_parentType = &typeid(CPACSEnginePolarNacelleGeometry);
     }
 
     CPACSNacelleCenterCowl::~CPACSNacelleCenterCowl()
@@ -43,24 +54,30 @@ namespace generated
         }
     }
 
-    const CPACSEngineNacelle* CPACSNacelleCenterCowl::GetParent() const
-    {
-        return m_parent;
-    }
-
-    CPACSEngineNacelle* CPACSNacelleCenterCowl::GetParent()
-    {
-        return m_parent;
-    }
-
     const CTiglUIDObject* CPACSNacelleCenterCowl::GetNextUIDParent() const
     {
-        return m_parent;
+        if (m_parent) {
+            if (IsParent<CPACSEngineNacelle>()) {
+                return GetParent<CPACSEngineNacelle>();
+            }
+            if (IsParent<CPACSEnginePolarNacelleGeometry>()) {
+                return GetParent<CPACSEnginePolarNacelleGeometry>()->GetNextUIDParent();
+            }
+        }
+        return nullptr;
     }
 
     CTiglUIDObject* CPACSNacelleCenterCowl::GetNextUIDParent()
     {
-        return m_parent;
+        if (m_parent) {
+            if (IsParent<CPACSEngineNacelle>()) {
+                return GetParent<CPACSEngineNacelle>();
+            }
+            if (IsParent<CPACSEnginePolarNacelleGeometry>()) {
+                return GetParent<CPACSEnginePolarNacelleGeometry>()->GetNextUIDParent();
+            }
+        }
+        return nullptr;
     }
 
     CTiglUIDManager& CPACSNacelleCenterCowl::GetUIDManager()

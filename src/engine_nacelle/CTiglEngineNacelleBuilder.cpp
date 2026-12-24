@@ -2,6 +2,7 @@
 * Copyright (C) 2018 German Aerospace Center (DLR/SC)
 *
 * Created: 2018-11-16 Jan Kleinert <jan.kleinert@dlr.de>
+*
 * Licensed under the Apache License, Version 2.0 (the "License");
 * you may not use this file except in compliance with the License.
 * You may obtain a copy of the License at
@@ -17,60 +18,78 @@
 
 #include "CTiglEngineNacelleBuilder.h"
 #include "CNamedShape.h"
-#include "TopoDS_Compound.hxx"
-#include "TopoDS_Builder.hxx"
-#include "BRepBuilderAPI_Transform.hxx"
+#include "CTiglError.h"
+#include <TopoDS_Compound.hxx>
+#include <TopoDS_Builder.hxx>
+#include <BRepBuilderAPI_Transform.hxx>
 
 namespace tigl {
 
 CTiglEngineNacelleBuilder::CTiglEngineNacelleBuilder(const CCPACSEngineNacelle& nacelle)
-    : m_nacelle(nacelle)
-{};
+{
+    Init(nacelle, nullptr, nacelle.GetUID());
+}
 
 CTiglEngineNacelleBuilder::CTiglEngineNacelleBuilder(const CCPACSEngineNacelle& nacelle, const CTiglTransformation& transformation)
-    : m_nacelle(nacelle)
-    , m_transformation(&transformation)
-{};
+{
+    Init(nacelle, &transformation, nacelle.GetUID());
+}
+
+CTiglEngineNacelleBuilder::CTiglEngineNacelleBuilder(const CCPACSEngineNacelle& nacelle, const std::string& shapeName)
+{
+    Init(nacelle, nullptr, shapeName);
+}
+
+CTiglEngineNacelleBuilder::CTiglEngineNacelleBuilder(const CCPACSEnginePolarNacelleGeometry& nacelle)
+{
+    Init(nacelle, nullptr, "polarNacelle");
+}
+
+CTiglEngineNacelleBuilder::CTiglEngineNacelleBuilder(const CCPACSEnginePolarNacelleGeometry& nacelle, const CTiglTransformation& transformation)
+{
+    Init(nacelle, &transformation, "polarNacelle");
+}
+
+CTiglEngineNacelleBuilder::CTiglEngineNacelleBuilder(const CCPACSEnginePolarNacelleGeometry& nacelle, const std::string& shapeName)
+{
+    Init(nacelle, nullptr, shapeName);
+}
 
 PNamedShape CTiglEngineNacelleBuilder::BuildShape()
 {
+    if (!m_fanCowl) {
+        throw CTiglError("CTiglEngineNacelleBuilder: no fan cowl available", TIGL_ERROR);
+    }
+
     std::vector<PNamedShape> shapes;
+    shapes.push_back(m_fanCowl->BuildLoft());
 
-    // add fan
-    shapes.push_back(m_nacelle.GetFanCowl().BuildLoft());
-
-    // add core cowl
-    if ( m_nacelle.GetCoreCowl() ) {
-        shapes.push_back(m_nacelle.GetCoreCowl()->BuildLoft());
+    if (m_coreCowl) {
+        shapes.push_back(m_coreCowl->BuildLoft());
     }
 
-    //add center cowl
-    if ( m_nacelle.GetCenterCowl() ) {
-        shapes.push_back(m_nacelle.GetCenterCowl()->BuildLoft());
+    if (m_centerCowl) {
+        shapes.push_back(m_centerCowl->BuildLoft());
     }
 
-
-    // add shapes to compound
     TopoDS_Compound compound;
     TopoDS_Builder builder;
     builder.MakeCompound(compound);
-    for(size_t i = 0; i< shapes.size(); ++i) {
-        // if we have a transformation, apply it.
+    for (const auto& shape : shapes) {
         if (m_transformation) {
-            builder.Add(compound, m_transformation->Transform(shapes[i]->Shape()));
+            builder.Add(compound, m_transformation->Transform(shape->Shape()));
         }
         else {
-            builder.Add(compound, shapes[i]->Shape());
+            builder.Add(compound, shape->Shape());
         }
     }
 
-    PNamedShape compoundShape( new CNamedShape(compound, m_nacelle.GetUID().c_str()) );
-    return compoundShape;
-};
+    return PNamedShape(new CNamedShape(compound, m_shapeName));
+}
 
 CTiglEngineNacelleBuilder::operator PNamedShape()
 {
     return BuildShape();
-};
+}
 
 } //namespace tigl

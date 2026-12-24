@@ -28,6 +28,7 @@
 #include "CPACSTorus.h"
 #include "CPACSExternalGeometry.h"
 #include "CPACSMultiSegmentShape.h"
+#include "CPACSMultiSegmentShapes.h"
 
 namespace tigl
 {
@@ -39,10 +40,17 @@ public:
                                             const CCPACSConfiguration& refConfig, const CCPACSElementGeometry& geometry,
                                             const std::string& shapeName, const std::string& cpacsDocumentPath);
 
+    TIGL_EXPORT CTiglElementGeometryBuilder(const CTiglRelativelyPositionedComponent& refComponent,
+                                            const CCPACSConfiguration& refConfig, const CCPACSMultiSegmentShapes& shapes,
+                                            const std::string& shapeName, const std::string& cpacsDocumentPath);
+
     TIGL_EXPORT PNamedShape BuildShape() const;
 
 private:
+    PNamedShape BuildMultiSegmentShapes(const CCPACSMultiSegmentShapes& shapes) const;
+
     const CCPACSElementGeometry* m_geometry                  = nullptr;
+    const CCPACSMultiSegmentShapes* m_multiSegmentShapes     = nullptr;
     const CTiglRelativelyPositionedComponent* m_refComponent = nullptr;
     const CCPACSConfiguration* m_refConfig                   = nullptr;
 

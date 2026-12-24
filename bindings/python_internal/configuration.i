@@ -40,6 +40,7 @@
 #include "CCPACSWingProfile.h"
 #include "generated/CPACSStandardProfile.h" //TODO: Replace with CCPACSStandardProfile, once it exists.
 #include "generated/CPACSMultiSegmentShape.h"
+#include "generated/CPACSMultiSegmentShapes.h"
 #include "CCPACSFuselageSegments.h"
 #include "CCPACSFuselageSections.h"
 #include "CCPACSFuselageSection.h"
@@ -99,6 +100,11 @@
 #include "generated/CPACSTrailingEdgeDevices.h"
 #include "generated/CPACSLeadingEdgeDevices.h"
 #include "CCPACSEnginePylon.h"
+#include "generated/CPACSEnginePolarNacelleGeometry.h"
+#include "generated/CPACSEngineMultiSectionNacelleGeometry.h"
+#include "generated/CPACSEngineNacelleDefinition.h"
+#include "generated/CPACSEngineNacelles.h"
+#include "generated/CPACSEngineNacelleSelection.h"
 #include "CCPACSEnginePosition.h"
 #include "generated/CPACSLateralCap_placement.h"
 #include "generated/CPACSLateralCap.h"
@@ -195,6 +201,7 @@
 %boost_optional(tigl::generated::CPACSSparCells)
 %boost_optional(tigl::CCPACSGuideCurves)
 %boost_optional(tigl::CCPACSPositionings)
+%boost_optional(tigl::generated::CPACSPositionings)
 %boost_optional(tigl::CCPACSPositioning)
 %boost_optional(tigl::CCPACSWingComponentSegments)
 %boost_optional(tigl::CCPACSWingRibsDefinitions)
@@ -282,13 +289,22 @@
 // ----------------- Engines ---------------------------//
 %boost_optional(tigl::generated::CPACSEngines)
 %boost_optional(tigl::generated::CPACSEngineNacelle)
+%boost_optional(tigl::generated::CPACSEngineNacelles)
+%boost_optional(tigl::generated::CPACSEngineNacelleSelection)
+%boost_optional(tigl::generated::CPACSEnginePolarNacelleGeometry)
+%boost_optional(tigl::generated::CPACSEngineMultiSectionNacelleGeometry)
 %boost_optional(tigl::CCPACSNacelleCowl)
 %boost_optional(tigl::CCPACSNacelleCenterCowl)
 %boost_optional(tigl::CCPACSEnginePositions)
-%include "generated/CPACSEnginePositions.h"
-%include "CCPACSEnginePositions.h"
-%include "generated/CPACSEnginePosition.h"
-%include "CCPACSEnginePosition.h"
+%include "CTiglRelativelyPositionedComponent.h"
+%include "generated/CPACSPositionings.h"
+%include "CCPACSPositionings.h"
+%include "generated/CPACSFuselageSegments.h"
+%include "CCPACSFuselageSegments.h"
+%include "generated/CPACSFuselageSections.h"
+%include "CCPACSFuselageSections.h"
+%include "generated/CPACSMultiSegmentShape.h"
+%include "generated/CPACSMultiSegmentShapes.h"
 %include "generated/CPACSNacelleCenterCowl.h"
 %include "CCPACSNacelleCenterCowl.h"
 %include "generated/CPACSNacelleSections.h"
@@ -297,12 +313,18 @@
 %include "CCPACSRotationCurve.h"
 %include "generated/CPACSNacelleGuideCurves.h"
 %include "CCPACSNacelleGuideCurves.h"
-namespace tigl {
-    class CCPACSNacelleCowl;
-}
-%include "generated/CPACSEngineNacelle.h"
 %include "generated/CPACSNacelleCowl.h"
 %include "CCPACSNacelleCowl.h"
+%include "generated/CPACSEnginePolarNacelleGeometry.h"
+%include "generated/CPACSEngineMultiSectionNacelleGeometry.h"
+%include "generated/CPACSEngineNacelle.h"
+%include "generated/CPACSEngineNacelleDefinition.h"
+%include "generated/CPACSEngineNacelles.h"
+%include "generated/CPACSEngineNacelleSelection.h"
+%include "generated/CPACSEnginePositions.h"
+%include "CCPACSEnginePositions.h"
+%include "generated/CPACSEnginePosition.h"
+%include "CCPACSEnginePosition.h"
 %include "generated/CPACSEngine.h"
 %include "generated/CPACSEngines.h"
 

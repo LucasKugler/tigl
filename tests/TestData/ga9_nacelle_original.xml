@@ -1,0 +1,525 @@
+<?xml version='1.0' encoding='utf-8'?>
+<cpacs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../schema/cpacs_schema.xsd">
+  <header>
+    <name>GA9 nacelle conversion fixture</name>
+    <version>1.0.0</version>
+    <versionInfos>
+      <versionInfo version="1.0.0">
+        <creator>LucasKugler</creator>
+        <timestamp>2026-12-24T00:00:00</timestamp>
+        <description>Reduced GA9-TP nacelle and spinner geometry with positionings</description>
+        <cpacsVersion>3.6.0-dev</cpacsVersion>
+      </versionInfo>
+    </versionInfos>
+  </header>
+  <vehicles>
+    <engines>
+      <engine uID="engine">
+        <name>engine</name>
+        <description>Generic openAD engine</description>
+        <geometry>
+          <length>1.3627964334655955</length>
+          <diameter>0.717495644586084</diameter>
+          <diameterProp>1.941</diameterProp>
+          <chordlength>0.132</chordlength>
+        </geometry>
+        <global>
+          <engineConcept>turboProp</engineConcept>
+          <h2tR>0.15</h2tR>
+          <noBla>4</noBla>
+        </global>
+      </engine>
+    </engines>
+    <aircraft>
+      <model uID="AircraftModel">
+        <name>openAD</name>
+        <wings>
+          <wing uID="wing">
+            <name>Minimal parent wing</name>
+            <transformation />
+            <sections>
+              <section uID="wing_sec1">
+                <name>Wing section 1</name>
+                <transformation>
+                  <translation>
+                    <x>0</x>
+                    <y>0</y>
+                    <z>0</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="wing_sec1_element">
+                    <name>Wing element 1</name>
+                    <airfoilUID>wingProfile</airfoilUID>
+                    <transformation />
+                  </element>
+                </elements>
+              </section>
+              <section uID="wing_sec2">
+                <name>Wing section 2</name>
+                <transformation>
+                  <translation>
+                    <x>1</x>
+                    <y>0</y>
+                    <z>0</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="wing_sec2_element">
+                    <name>Wing element 2</name>
+                    <airfoilUID>wingProfile</airfoilUID>
+                    <transformation />
+                  </element>
+                </elements>
+              </section>
+            </sections>
+            <segments>
+              <segment uID="wing_segment">
+                <name>Wing segment</name>
+                <fromElementUID>wing_sec1_element</fromElementUID>
+                <toElementUID>wing_sec2_element</toElementUID>
+              </segment>
+            </segments>
+          </wing>
+        </wings>
+        <fuselages>
+          <fuselage symmetry="x-z-plane" uID="engine12_shape">
+            <name>engine12</name>
+            <description>engine12</description>
+            <transformation>
+              <scaling>
+                <x>1.0</x>
+                <y>1.0</y>
+                <z>1.0</z>
+              </scaling>
+              <rotation>
+                <x>0.0</x>
+                <y>0.0</y>
+                <z>0.0</z>
+              </rotation>
+              <translation refType="absGlobal">
+                <x>3.492522368540658</x>
+                <y>2.149404280320003</y>
+                <z>-0.33199699340549177</z>
+              </translation>
+            </transformation>
+            <sections>
+              <section uID="engine12_Sec1">
+                <name>engine12_Sec1</name>
+                <description>engine12_Sec1</description>
+                <transformation>
+                  <scaling>
+                    <x>1.0</x>
+                    <y>1.0</y>
+                    <z>1.0</z>
+                  </scaling>
+                  <rotation>
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </rotation>
+                  <translation refType="absGlobal">
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="engine12_Sec1_Elem1">
+                    <name>engine12_Sec1_Elem1</name>
+                    <description>engine12_Sec1_Element1</description>
+                    <profileUID>Circle</profileUID>
+                    <transformation>
+                      <scaling>
+                        <x>1.0</x>
+                        <y>0.24965761019060126</y>
+                        <z>0.30015687478923414</z>
+                      </scaling>
+                      <rotation>
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </rotation>
+                      <translation refType="absGlobal">
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </translation>
+                    </transformation>
+                  </element>
+                </elements>
+              </section>
+              <section uID="engine12_Sec21">
+                <name>engine12_Sec21</name>
+                <description>engine12_Sec21</description>
+                <transformation>
+                  <scaling>
+                    <x>1.0</x>
+                    <y>1.0</y>
+                    <z>1.0</z>
+                  </scaling>
+                  <rotation>
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </rotation>
+                  <translation refType="absGlobal">
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>-0.02205514044976152</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="engine12_Sec21_Elem1">
+                    <name>engine12_Sec21_Elem1</name>
+                    <description>engine12_Sec21_Element1</description>
+                    <profileUID>Circle</profileUID>
+                    <transformation>
+                      <scaling>
+                        <x>1.0</x>
+                        <y>0.32962758674662695</y>
+                        <z>0.3598980321318694</z>
+                      </scaling>
+                      <rotation>
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </rotation>
+                      <translation refType="absGlobal">
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </translation>
+                    </transformation>
+                  </element>
+                </elements>
+              </section>
+              <section uID="engine12_Sec41">
+                <name>engine12_Sec41</name>
+                <description>engine12_Sec41</description>
+                <transformation>
+                  <scaling>
+                    <x>1.0</x>
+                    <y>1.0</y>
+                    <z>1.0</z>
+                  </scaling>
+                  <rotation>
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </rotation>
+                  <translation refType="absGlobal">
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>-0.18719489457576685</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="engine12_Sec41_Elem1">
+                    <name>engine12_Sec41_Elem1</name>
+                    <description>engine12_Sec41_Element1</description>
+                    <profileUID>Circle</profileUID>
+                    <transformation>
+                      <scaling>
+                        <x>1.0</x>
+                        <y>0.11765781125071618</y>
+                        <z>0.12015705663638758</z>
+                      </scaling>
+                      <rotation>
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </rotation>
+                      <translation refType="absGlobal">
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </translation>
+                    </transformation>
+                  </element>
+                </elements>
+              </section>
+            </sections>
+            <positionings>
+              <positioning uID="engine12_shape_reducedPos1">
+                <name>engine12_shape reduced positioning 1</name>
+                <length>0</length>
+                <sweepAngle>90</sweepAngle>
+                <dihedralAngle>0</dihedralAngle>
+                <toSectionUID>engine12_Sec1</toSectionUID>
+              </positioning>
+              <positioning uID="engine12_shape_reducedPos2">
+                <name>engine12_shape reduced positioning 2</name>
+                <length>1.3260764189775576</length>
+                <sweepAngle>90</sweepAngle>
+                <dihedralAngle>0</dihedralAngle>
+                <fromSectionUID>engine12_Sec1</fromSectionUID>
+                <toSectionUID>engine12_Sec21</toSectionUID>
+              </positioning>
+              <positioning uID="engine12_shape_reducedPos3">
+                <name>engine12_shape reduced positioning 3</name>
+                <length>1.3260764189775576</length>
+                <sweepAngle>90</sweepAngle>
+                <dihedralAngle>0</dihedralAngle>
+                <fromSectionUID>engine12_Sec21</fromSectionUID>
+                <toSectionUID>engine12_Sec41</toSectionUID>
+              </positioning>
+            </positionings>
+            <segments>
+              <segment uID="engine12_shape_reducedSeg1">
+                <name>engine12_shape reduced segment 1</name>
+                <fromElementUID>engine12_Sec1_Elem1</fromElementUID>
+                <toElementUID>engine12_Sec21_Elem1</toElementUID>
+              </segment>
+              <segment uID="engine12_shape_reducedSeg2">
+                <name>engine12_shape reduced segment 2</name>
+                <fromElementUID>engine12_Sec21_Elem1</fromElementUID>
+                <toElementUID>engine12_Sec41_Elem1</toElementUID>
+              </segment>
+            </segments>
+          </fuselage>
+          <fuselage symmetry="x-z-plane" uID="engine12_spinner_shape">
+            <name>engine12_spinner</name>
+            <description>engine12_spinner</description>
+            <transformation>
+              <scaling>
+                <x>1.0</x>
+                <y>1.0</y>
+                <z>1.0</z>
+              </scaling>
+              <rotation>
+                <x>0.0</x>
+                <y>0.0</y>
+                <z>0.0</z>
+              </rotation>
+              <translation refType="absGlobal">
+                <x>3.492522368540658</x>
+                <y>2.149404280320003</y>
+                <z>-0.33199699340549177</z>
+              </translation>
+            </transformation>
+            <sections>
+              <section uID="engine12_spinner_Sec1">
+                <name>engine12_spinner_Sec1</name>
+                <description>engine12_spinner_Sec1</description>
+                <transformation>
+                  <scaling>
+                    <x>1.0</x>
+                    <y>1.0</y>
+                    <z>1.0</z>
+                  </scaling>
+                  <rotation>
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </rotation>
+                  <translation refType="absGlobal">
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="engine12_spinner_Sec1_Elem1">
+                    <name>engine12_spinner_Sec1_Elem1</name>
+                    <description>engine12_spinner_Sec1_Element1</description>
+                    <profileUID>Circle</profileUID>
+                    <transformation>
+                      <scaling>
+                        <x>1.0</x>
+                        <y>0.036983968379885664</y>
+                        <z>0.036983968379885664</z>
+                      </scaling>
+                      <rotation>
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </rotation>
+                      <translation refType="absGlobal">
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </translation>
+                    </transformation>
+                  </element>
+                </elements>
+              </section>
+              <section uID="engine12_spinner_Sec5">
+                <name>engine12_spinner_Sec5</name>
+                <description>engine12_spinner_Sec5</description>
+                <transformation>
+                  <scaling>
+                    <x>1.0</x>
+                    <y>1.0</y>
+                    <z>1.0</z>
+                  </scaling>
+                  <rotation>
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </rotation>
+                  <translation refType="absGlobal">
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="engine12_spinner_Sec5_Elem1">
+                    <name>engine12_spinner_Sec5_Elem1</name>
+                    <description>engine12_spinner_Sec5_Element1</description>
+                    <profileUID>Circle</profileUID>
+                    <transformation>
+                      <scaling>
+                        <x>1.0</x>
+                        <y>0.17544687081027516</y>
+                        <z>0.17544687081027516</z>
+                      </scaling>
+                      <rotation>
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </rotation>
+                      <translation refType="absGlobal">
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </translation>
+                    </transformation>
+                  </element>
+                </elements>
+              </section>
+              <section uID="engine12_spinner_Sec9">
+                <name>engine12_spinner_Sec9</name>
+                <description>engine12_spinner_Sec9</description>
+                <transformation>
+                  <scaling>
+                    <x>1.0</x>
+                    <y>1.0</y>
+                    <z>1.0</z>
+                  </scaling>
+                  <rotation>
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </rotation>
+                  <translation refType="absGlobal">
+                    <x>0.0</x>
+                    <y>0.0</y>
+                    <z>0.0</z>
+                  </translation>
+                </transformation>
+                <elements>
+                  <element uID="engine12_spinner_Sec9_Elem1">
+                    <name>engine12_spinner_Sec9_Elem1</name>
+                    <description>engine12_spinner_Sec9_Element1</description>
+                    <profileUID>Circle</profileUID>
+                    <transformation>
+                      <scaling>
+                        <x>1.0</x>
+                        <y>0.1848</y>
+                        <z>0.1848</z>
+                      </scaling>
+                      <rotation>
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </rotation>
+                      <translation refType="absGlobal">
+                        <x>0.0</x>
+                        <y>0.0</y>
+                        <z>0.0</z>
+                      </translation>
+                    </transformation>
+                  </element>
+                </elements>
+              </section>
+            </sections>
+            <positionings>
+              <positioning uID="engine12_spinner_shape_reducedPos1">
+                <name>engine12_spinner_shape reduced positioning 1</name>
+                <length>-0.60287021401600016</length>
+                <sweepAngle>90</sweepAngle>
+                <dihedralAngle>0</dihedralAngle>
+                <toSectionUID>engine12_spinner_Sec1</toSectionUID>
+              </positioning>
+              <positioning uID="engine12_spinner_shape_reducedPos2">
+                <name>engine12_spinner_shape reduced positioning 2</name>
+                <length>0.26400000000000001</length>
+                <sweepAngle>90</sweepAngle>
+                <dihedralAngle>0</dihedralAngle>
+                <fromSectionUID>engine12_spinner_Sec1</fromSectionUID>
+                <toSectionUID>engine12_spinner_Sec5</toSectionUID>
+              </positioning>
+              <positioning uID="engine12_spinner_shape_reducedPos3">
+                <name>engine12_spinner_shape reduced positioning 3</name>
+                <length>0.33887021401600015</length>
+                <sweepAngle>90</sweepAngle>
+                <dihedralAngle>0</dihedralAngle>
+                <fromSectionUID>engine12_spinner_Sec5</fromSectionUID>
+                <toSectionUID>engine12_spinner_Sec9</toSectionUID>
+              </positioning>
+            </positionings>
+            <segments>
+              <segment uID="engine12_spinner_shape_reducedSeg1">
+                <name>engine12_spinner_shape reduced segment 1</name>
+                <fromElementUID>engine12_spinner_Sec1_Elem1</fromElementUID>
+                <toElementUID>engine12_spinner_Sec5_Elem1</toElementUID>
+              </segment>
+              <segment uID="engine12_spinner_shape_reducedSeg2">
+                <name>engine12_spinner_shape reduced segment 2</name>
+                <fromElementUID>engine12_spinner_Sec5_Elem1</fromElementUID>
+                <toElementUID>engine12_spinner_Sec9_Elem1</toElementUID>
+              </segment>
+            </segments>
+          </fuselage>
+        </fuselages>
+        <engines>
+          <engine symmetry="x-z-plane" uID="engine12">
+            <name>engine</name>
+            <engineUID>engine</engineUID>
+            <parentUID>wing</parentUID>
+            <transformation>
+              <translation refType="absGlobal">
+                <x>3.492522368540658</x>
+                <y>2.149404280320003</y>
+                <z>-0.33199699340549177</z>
+              </translation>
+            </transformation>
+          </engine>
+        </engines>
+        <landingGears>
+          <landingGear uID="mainGear" symmetry="x-z-plane">
+            <name>mainGear</name>
+            <parentUID>engine12</parentUID>
+            <totalLength>0.5284564607694768</totalLength>
+            <transformation />
+          </landingGear>
+        </landingGears>
+      </model>
+    </aircraft>
+    <profiles>
+      <fuselageProfiles>
+        <fuselageProfile uID="Circle">
+          <name>Circle Profile</name>
+          <description>Profile generated automatically by openAD cpacs-export</description>
+          <pointList>
+            <x mapType="vector">0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0</x>
+            <y mapType="vector">1.0;0.9969173337;0.9876883406;0.9723699204;0.9510565163;0.9238795325;0.8910065242;0.8526401644;0.8090169944;0.7604059656;0.7071067812;0.6494480483;0.5877852523;0.5224985647;0.4539904997;0.3826834324;0.3090169944;0.2334453639;0.156434465;0.0784590957;0.0;-0.0784590957;-0.156434465;-0.2334453639;-0.3090169944;-0.3826834324;-0.4539904997;-0.5224985647;-0.5877852523;-0.6494480483;-0.7071067812;-0.7604059656;-0.8090169944;-0.8526401644;-0.8910065242;-0.9238795325;-0.9510565163;-0.9723699204;-0.9876883406;-0.9969173337;-1.0;-0.9969173337;-0.9876883406;-0.9723699204;-0.9510565163;-0.9238795325;-0.8910065242;-0.8526401644;-0.8090169944;-0.7604059656;-0.7071067812;-0.6494480483;-0.5877852523;-0.5224985647;-0.4539904997;-0.3826834324;-0.3090169944;-0.2334453639;-0.156434465;-0.0784590957;-0.0;0.0784590957;0.156434465;0.2334453639;0.3090169944;0.3826834324;0.4539904997;0.5224985647;0.5877852523;0.6494480483;0.7071067812;0.7604059656;0.8090169944;0.8526401644;0.8910065242;0.9238795325;0.9510565163;0.9723699204;0.9876883406;0.9969173337;1.0</y>
+            <z mapType="vector">0.0;0.0784590957;0.156434465;0.2334453639;0.3090169944;0.3826834324;0.4539904997;0.5224985647;0.5877852523;0.6494480483;0.7071067812;0.7604059656;0.8090169944;0.8526401644;0.8910065242;0.9238795325;0.9510565163;0.9723699204;0.9876883406;0.9969173337;1.0;0.9969173337;0.9876883406;0.9723699204;0.9510565163;0.9238795325;0.8910065242;0.8526401644;0.8090169944;0.7604059656;0.7071067812;0.6494480483;0.5877852523;0.5224985647;0.4539904997;0.3826834324;0.3090169944;0.2334453639;0.156434465;0.0784590957;0.0;-0.0784590957;-0.156434465;-0.2334453639;-0.3090169944;-0.3826834324;-0.4539904997;-0.5224985647;-0.5877852523;-0.6494480483;-0.7071067812;-0.7604059656;-0.8090169944;-0.8526401644;-0.8910065242;-0.9238795325;-0.9510565163;-0.9723699204;-0.9876883406;-0.9969173337;-1.0;-0.9969173337;-0.9876883406;-0.9723699204;-0.9510565163;-0.9238795325;-0.8910065242;-0.8526401644;-0.8090169944;-0.7604059656;-0.7071067812;-0.6494480483;-0.5877852523;-0.5224985647;-0.4539904997;-0.3826834324;-0.3090169944;-0.2334453639;-0.156434465;-0.0784590957;-0.0</z>
+          </pointList>
+        </fuselageProfile>
+      </fuselageProfiles>
+      <wingAirfoils>
+        <wingAirfoil uID="wingProfile">
+          <name>Minimal wing profile</name>
+          <pointList>
+            <x>0;1;1;0;0</x>
+            <y>0;0;0;0;0</y>
+            <z>0;0;0.1;0.1;0</z>
+          </pointList>
+        </wingAirfoil>
+      </wingAirfoils>
+    </profiles>
+  </vehicles>
+</cpacs>

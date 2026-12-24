@@ -175,6 +175,10 @@ void CCPACSConfiguration::WriteCPACS(const std::string& configurationUID)
         rotorcraftModel->SetUID(configurationUID);
         rotorcraftModel->WriteCPACS(tixiDocumentHandle, "/cpacs/vehicles/rotorcraft/model[@uID=\"" + configurationUID + "\"]");
     }
+    if (engines) {
+        tixi::TixiCreateElementsIfNotExists(tixiDocumentHandle, enginesXPath);
+        engines->WriteCPACS(tixiDocumentHandle, enginesXPath);
+    }
     if (profiles) {
         tixi::TixiCreateElementsIfNotExists(tixiDocumentHandle, profilesXPath);
         profiles->WriteCPACS(tixiDocumentHandle, profilesXPath);
@@ -823,9 +827,11 @@ const boost::optional<CCPACSEnginePositions>& CCPACSConfiguration::GetEnginePosi
     if (aircraftModel) {
         return aircraftModel->GetEngines();
     }
-    else {
-        throw CTiglError("No aircraft loaded");
+    if (rotorcraftModel) {
+        return rotorcraftModel->GetEngines();
     }
+
+    throw CTiglError("No configuration loaded");
 }
 
 boost::optional<CCPACSEnginePositions>& CCPACSConfiguration::GetEnginePositions()
@@ -833,9 +839,11 @@ boost::optional<CCPACSEnginePositions>& CCPACSConfiguration::GetEnginePositions(
     if (aircraftModel) {
         return aircraftModel->GetEngines();
     }
-    else {
-        throw CTiglError("No aircraft loaded");
+    if (rotorcraftModel) {
+        return rotorcraftModel->GetEngines();
     }
+
+    throw CTiglError("No configuration loaded");
 }
 
 // Returns the engine for a given uid.

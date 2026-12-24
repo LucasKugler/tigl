@@ -155,6 +155,17 @@ namespace generated
             LOG(ERROR) << "Required element transformation is missing at xpath " << xpath;
         }
 
+        // read element nacelleSelection
+        if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelleSelection")) {
+            m_nacelleSelection = boost::in_place(reinterpret_cast<CCPACSEnginePosition*>(this), m_uidMgr);
+            try {
+                m_nacelleSelection->ReadCPACS(tixiHandle, xpath + "/nacelleSelection");
+            } catch(const std::exception& e) {
+                LOG(ERROR) << "Failed to read nacelleSelection at xpath " << xpath << ": " << e.what();
+                m_nacelleSelection = boost::none;
+            }
+        }
+
         if (m_uidMgr && !m_uID.empty()) m_uidMgr->RegisterObject(m_uID, *this);
     }
 
@@ -199,6 +210,17 @@ namespace generated
         // write element transformation
         tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/transformation");
         m_transformation.WriteCPACS(tixiHandle, xpath + "/transformation");
+
+        // write element nacelleSelection
+        if (m_nacelleSelection) {
+            tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/nacelleSelection");
+            m_nacelleSelection->WriteCPACS(tixiHandle, xpath + "/nacelleSelection");
+        }
+        else {
+            if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelleSelection")) {
+                tixi::TixiRemoveElement(tixiHandle, xpath + "/nacelleSelection");
+            }
+        }
 
     }
 
@@ -286,6 +308,28 @@ namespace generated
     CCPACSTransformation& CPACSEnginePosition::GetTransformation()
     {
         return m_transformation;
+    }
+
+    const boost::optional<CPACSEngineNacelleSelection>& CPACSEnginePosition::GetNacelleSelection() const
+    {
+        return m_nacelleSelection;
+    }
+
+    boost::optional<CPACSEngineNacelleSelection>& CPACSEnginePosition::GetNacelleSelection()
+    {
+        return m_nacelleSelection;
+    }
+
+    CPACSEngineNacelleSelection& CPACSEnginePosition::GetNacelleSelection(CreateIfNotExistsTag)
+    {
+        if (!m_nacelleSelection)
+            m_nacelleSelection = boost::in_place(reinterpret_cast<CCPACSEnginePosition*>(this), m_uidMgr);
+        return *m_nacelleSelection;
+    }
+
+    void CPACSEnginePosition::RemoveNacelleSelection()
+    {
+        m_nacelleSelection = boost::none;
     }
 
     const CTiglUIDObject* CPACSEnginePosition::GetNextUIDObject() const

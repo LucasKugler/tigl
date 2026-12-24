@@ -22,6 +22,8 @@
 #include <string>
 #include <tixi.h>
 #include "CPACSEngineNacelle.h"
+#include "CPACSEngineNacelles.h"
+#include "CPACSEngineNacelleSelection.h"
 #include "CreateIfNotExists.h"
 #include "CTiglUIDObject.h"
 #include "tigl_internal.h"
@@ -40,6 +42,10 @@ namespace generated
     /// @brief Engine
     /// 
     /// Engine data.
+    /// Nacelle definitions owned by this engine may be instantiated by its positions.
+    /// A position selection overrides the defaultNacelle, which in turn overrides the direct nacelle element.
+    /// If neither is present, the position has no nacelle geometry.
+    /// References to nacelle definitions are restricted to the same engine.
     /// 
     class CPACSEngine : public CTiglReqUIDObject
     {
@@ -76,8 +82,20 @@ namespace generated
         TIGL_EXPORT virtual const boost::optional<CPACSEngineNacelle>& GetNacelle() const;
         TIGL_EXPORT virtual boost::optional<CPACSEngineNacelle>& GetNacelle();
 
+        TIGL_EXPORT virtual const boost::optional<CPACSEngineNacelles>& GetNacelles() const;
+        TIGL_EXPORT virtual boost::optional<CPACSEngineNacelles>& GetNacelles();
+
+        TIGL_EXPORT virtual const boost::optional<CPACSEngineNacelleSelection>& GetDefaultNacelle() const;
+        TIGL_EXPORT virtual boost::optional<CPACSEngineNacelleSelection>& GetDefaultNacelle();
+
         TIGL_EXPORT virtual CPACSEngineNacelle& GetNacelle(CreateIfNotExistsTag);
         TIGL_EXPORT virtual void RemoveNacelle();
+
+        TIGL_EXPORT virtual CPACSEngineNacelles& GetNacelles(CreateIfNotExistsTag);
+        TIGL_EXPORT virtual void RemoveNacelles();
+
+        TIGL_EXPORT virtual CPACSEngineNacelleSelection& GetDefaultNacelle(CreateIfNotExistsTag);
+        TIGL_EXPORT virtual void RemoveDefaultNacelle();
 
     protected:
         CPACSEngines* m_parent;
@@ -85,19 +103,27 @@ namespace generated
         CTiglUIDManager* m_uidMgr;
 
         /// UID
-        std::string                         m_uID;
+        std::string                                  m_uID;
 
         /// Name
-        std::string                         m_name;
+        std::string                                  m_name;
 
         /// Description
-        boost::optional<std::string>        m_description;
+        boost::optional<std::string>                 m_description;
 
         /// Scaling of engine take-off thrust
-        boost::optional<double>             m_thrust00Scaling;
+        boost::optional<double>                      m_thrust00Scaling;
 
-        /// Nacelle
-        boost::optional<CPACSEngineNacelle> m_nacelle;
+        /// Direct polar nacelle geometry. Used when no defaultNacelle is specified.
+        boost::optional<CPACSEngineNacelle>          m_nacelle;
+
+        /// Reusable nacelle definitions owned by this engine.
+        /// This collection does not implicitly select a default.
+        boost::optional<CPACSEngineNacelles>         m_nacelles;
+
+        /// Default nacelle for positions without a nacelleSelection.
+        /// Takes precedence over the direct nacelle element.
+        boost::optional<CPACSEngineNacelleSelection> m_defaultNacelle;
 
     private:
         CPACSEngine(const CPACSEngine&) = delete;

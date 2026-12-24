@@ -129,6 +129,28 @@ namespace generated
             }
         }
 
+        // read element nacelles
+        if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelles")) {
+            m_nacelles = boost::in_place(this, m_uidMgr);
+            try {
+                m_nacelles->ReadCPACS(tixiHandle, xpath + "/nacelles");
+            } catch(const std::exception& e) {
+                LOG(ERROR) << "Failed to read nacelles at xpath " << xpath << ": " << e.what();
+                m_nacelles = boost::none;
+            }
+        }
+
+        // read element defaultNacelle
+        if (tixi::TixiCheckElement(tixiHandle, xpath + "/defaultNacelle")) {
+            m_defaultNacelle = boost::in_place(this, m_uidMgr);
+            try {
+                m_defaultNacelle->ReadCPACS(tixiHandle, xpath + "/defaultNacelle");
+            } catch(const std::exception& e) {
+                LOG(ERROR) << "Failed to read defaultNacelle at xpath " << xpath << ": " << e.what();
+                m_defaultNacelle = boost::none;
+            }
+        }
+
         if (m_uidMgr && !m_uID.empty()) m_uidMgr->RegisterObject(m_uID, *this);
     }
 
@@ -171,6 +193,28 @@ namespace generated
         else {
             if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelle")) {
                 tixi::TixiRemoveElement(tixiHandle, xpath + "/nacelle");
+            }
+        }
+
+        // write element nacelles
+        if (m_nacelles) {
+            tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/nacelles");
+            m_nacelles->WriteCPACS(tixiHandle, xpath + "/nacelles");
+        }
+        else {
+            if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelles")) {
+                tixi::TixiRemoveElement(tixiHandle, xpath + "/nacelles");
+            }
+        }
+
+        // write element defaultNacelle
+        if (m_defaultNacelle) {
+            tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/defaultNacelle");
+            m_defaultNacelle->WriteCPACS(tixiHandle, xpath + "/defaultNacelle");
+        }
+        else {
+            if (tixi::TixiCheckElement(tixiHandle, xpath + "/defaultNacelle")) {
+                tixi::TixiRemoveElement(tixiHandle, xpath + "/defaultNacelle");
             }
         }
 
@@ -234,6 +278,26 @@ namespace generated
         return m_nacelle;
     }
 
+    const boost::optional<CPACSEngineNacelles>& CPACSEngine::GetNacelles() const
+    {
+        return m_nacelles;
+    }
+
+    boost::optional<CPACSEngineNacelles>& CPACSEngine::GetNacelles()
+    {
+        return m_nacelles;
+    }
+
+    const boost::optional<CPACSEngineNacelleSelection>& CPACSEngine::GetDefaultNacelle() const
+    {
+        return m_defaultNacelle;
+    }
+
+    boost::optional<CPACSEngineNacelleSelection>& CPACSEngine::GetDefaultNacelle()
+    {
+        return m_defaultNacelle;
+    }
+
     CPACSEngineNacelle& CPACSEngine::GetNacelle(CreateIfNotExistsTag)
     {
         if (!m_nacelle)
@@ -244,6 +308,30 @@ namespace generated
     void CPACSEngine::RemoveNacelle()
     {
         m_nacelle = boost::none;
+    }
+
+    CPACSEngineNacelles& CPACSEngine::GetNacelles(CreateIfNotExistsTag)
+    {
+        if (!m_nacelles)
+            m_nacelles = boost::in_place(this, m_uidMgr);
+        return *m_nacelles;
+    }
+
+    void CPACSEngine::RemoveNacelles()
+    {
+        m_nacelles = boost::none;
+    }
+
+    CPACSEngineNacelleSelection& CPACSEngine::GetDefaultNacelle(CreateIfNotExistsTag)
+    {
+        if (!m_defaultNacelle)
+            m_defaultNacelle = boost::in_place(this, m_uidMgr);
+        return *m_defaultNacelle;
+    }
+
+    void CPACSEngine::RemoveDefaultNacelle()
+    {
+        m_defaultNacelle = boost::none;
     }
 
 } // namespace generated

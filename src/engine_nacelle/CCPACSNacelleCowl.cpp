@@ -63,6 +63,11 @@ CCPACSNacelleCowl::CCPACSNacelleCowl(CCPACSEngineNacelle* parent, CTiglUIDManage
     , wireCache(*this, &CCPACSNacelleCowl::BuildOuterShapeWires)
 {}
 
+CCPACSNacelleCowl::CCPACSNacelleCowl(CCPACSEnginePolarNacelleGeometry* parent, CTiglUIDManager* uidMgr)
+    : generated::CPACSNacelleCowl(parent, uidMgr)
+    , wireCache(*this, &CCPACSNacelleCowl::BuildOuterShapeWires)
+{}
+
 void CCPACSNacelleCowl::BuildOuterShapeWires(WireCache& cache) const
 {
     double startZetaBlending = m_rotationCurve.GetStartZetaBlending();

@@ -93,7 +93,7 @@ CTiglTransformation CTiglRelativelyPositionedComponent::GetTransformationMatrix(
         return thisTransformation;
     }
 
-    if (GetScalingType() == ABS_GLOBAL && GetRotationType() == ABS_GLOBAL && GetTranslationType() && ABS_GLOBAL) {
+    if (GetScalingType() == ABS_GLOBAL && GetRotationType() == ABS_GLOBAL && GetTranslationType() == ABS_GLOBAL) {
         return thisTransformation;
     }
 

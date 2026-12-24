@@ -161,6 +161,9 @@ public:
 
     TIGL_EXPORT bool IsIndependentGeometry() const override;
 
+    // Clears cached geometry when the component is built in a different parent context.
+    TIGL_EXPORT void InvalidateContext() const;
+
     // Returns the number of faces in the loft. This depends on the number of guide curves as well as if the fuselage has a symmetry plane.
     TIGL_EXPORT int GetNumberOfLoftFaces() const;
 

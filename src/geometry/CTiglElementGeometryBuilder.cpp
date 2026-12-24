@@ -53,6 +53,19 @@ CTiglElementGeometryBuilder::CTiglElementGeometryBuilder(const CTiglRelativelyPo
 {
 }
 
+CTiglElementGeometryBuilder::CTiglElementGeometryBuilder(const CTiglRelativelyPositionedComponent& refComponent,
+                                                         const CCPACSConfiguration& refConfig,
+                                                         const CCPACSMultiSegmentShapes& shapes,
+                                                         const std::string& shapeName,
+                                                         const std::string& cpacsDocumentPath)
+    : m_multiSegmentShapes(&shapes)
+    , m_refComponent(&refComponent)
+    , m_refConfig(&refConfig)
+    , m_shapeName(shapeName)
+    , m_cpacsDocumentPath(cpacsDocumentPath)
+{
+}
+
 // Note:
 //   Transformations in system element geometries differ slightly from transformations
 //   used for relatively positioned components: since there is no parent component in
@@ -62,6 +75,10 @@ CTiglElementGeometryBuilder::CTiglElementGeometryBuilder(const CTiglRelativelyPo
 //   transformations and does not evaluate refType.
 PNamedShape CTiglElementGeometryBuilder::BuildShape() const
 {
+    if (m_multiSegmentShapes) {
+        return BuildMultiSegmentShapes(*m_multiSegmentShapes);
+    }
+
     const auto& geom = *m_geometry;
 
     // Set shape name
@@ -155,6 +172,23 @@ PNamedShape CTiglElementGeometryBuilder::BuildShape() const
     }
 
     return groupedShape;
+}
+
+PNamedShape CTiglElementGeometryBuilder::BuildMultiSegmentShapes(const CCPACSMultiSegmentShapes& multiSegmentShapes) const
+{
+    ListPNamedShape shapes;
+    const std::string baseName = m_shapeName.empty() ? "multiSegmentShape" : m_shapeName;
+    for (size_t i = 1; i <= multiSegmentShapes.GetMultiSegmentShapeCount(); ++i) {
+        const auto& shape = multiSegmentShapes.GetMultiSegmentShape(i);
+        const std::string name = baseName + "_" + std::to_string(i);
+        shapes.push_back(PNamedShape(new CNamedShape(BuildMultiSegmentShape(shape), name)));
+    }
+
+    if (shapes.empty()) {
+        return PNamedShape();
+    }
+
+    return CGroupShapes(shapes).NamedShape();
 }
 
 TopoDS_Shape CTiglElementGeometryBuilder::BuildCuboidShape(const CCPACSCuboid& c) const

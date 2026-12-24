@@ -24,6 +24,7 @@
 #include "CCPACSWingComponentSegment.h"
 #include "CCPACSConfigurationManager.h"
 #include "CCPACSConfiguration.h"
+#include "ControlSurfaceDeviceHelper.h"
 
 #include "TopoDS_Face.hxx"
 #include "TopExp_Explorer.hxx"
@@ -751,3 +752,58 @@ INSTANTIATE_TEST_SUITE_P(
                                          // FlapOuter lies on the outer segment
                                          std::make_pair(std::string("Wing_positioning3"), std::string("/dihedralAngle"))),
                        ::testing::Values(0., 30., 89., 90., 91., 150., 180., -89., -91.)));
+
+class TiglHingeRelHeight : public ::testing::TestWithParam<double> {
+};
+
+TEST_P(TiglHingeRelHeight, allowsHingePointsOutsideAirfoil)
+{
+    const double relHeight = GetParam();
+    TixiHandleWrapper tixiHandle("TestData/simpletest-flaps.cpacs.xml");
+    tigl::CCPACSConfiguration config(tixiHandle);
+    config.ReadCPACS("Cpacs2Test");
+
+    auto& wing = config.GetWing(1);
+    auto& componentSegment = static_cast<tigl::CCPACSWingComponentSegment&>(wing.GetComponentSegment(1));
+    auto& ted = componentSegment.GetControlSurfaces()->GetTrailingEdgeDevices()->GetTrailingEdgeDevice("FlapOuter");
+    auto& innerHingePoint = ted.GetPath().GetInnerHingePoint();
+    auto& outerHingePoint = ted.GetPath().GetOuterHingePoint();
+    const auto& innerEtaLE = ted.GetOuterShape().GetInnerBorder().GetEtaLE();
+    const auto& outerEtaLE = ted.GetOuterShape().GetOuterBorder().GetEtaLE();
+
+    const auto calcInnerPoint = [&](double height) {
+        innerHingePoint.SetHingeRelHeight(height);
+        return tigl::ControlSurfaceDeviceHelper::calc_hinge_point(
+            innerHingePoint, innerEtaLE, componentSegment, &config.GetUIDManager(), "inner");
+    };
+    const auto calcOuterPoint = [&](double height) {
+        outerHingePoint.SetHingeRelHeight(height);
+        return tigl::ControlSurfaceDeviceHelper::calc_hinge_point(
+            outerHingePoint, outerEtaLE, componentSegment, &config.GetUIDManager(), "outer");
+    };
+
+    const gp_Pnt innerLower = calcInnerPoint(0.);
+    const gp_Pnt innerUpper = calcInnerPoint(1.);
+    const gp_Pnt outerLower = calcOuterPoint(0.);
+    const gp_Pnt outerUpper = calcOuterPoint(1.);
+
+    innerHingePoint.SetHingeRelHeight(relHeight);
+    outerHingePoint.SetHingeRelHeight(relHeight);
+
+    gp_Pnt actualInner;
+    gp_Pnt actualOuter;
+    ASSERT_NO_THROW(actualInner = ted.GetInnerHingePoint());
+    ASSERT_NO_THROW(actualOuter = ted.GetOuterHingePoint());
+
+    const auto expectedPoint = [&](const gp_Pnt& lower, const gp_Pnt& upper) {
+        const gp_Pnt localPoint = lower.XYZ() * (1. - relHeight) + upper.XYZ() * relHeight;
+        return wing.GetTransformation().getTransformationMatrix().Transform(localPoint);
+    };
+    EXPECT_NEAR(0., actualInner.Distance(expectedPoint(innerLower, innerUpper)), 1e-8);
+    EXPECT_NEAR(0., actualOuter.Distance(expectedPoint(outerLower, outerUpper)), 1e-8);
+
+    ted.SetControlParameter(ted.GetMaxControlParameter());
+    EXPECT_NO_THROW(ted.GetFlapTransform());
+}
+
+INSTANTIATE_TEST_SUITE_P(TiglControlSurfaceDeviceTED, TiglHingeRelHeight, ::testing::Values(-0.5, 1.5));

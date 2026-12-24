@@ -146,8 +146,21 @@ TEST_F(GA9NacelleComparison, ConvertedBodiesMatchPseudoFuselages)
     const auto convertedSolids = Solids(converted);
     ASSERT_EQ(convertedSolids.size(), 2);
 
-    ExpectSameGeometry(originalConfig->GetFuselage("engine12_shape").GetLoft()->Shape(), convertedSolids[0]);
+    ExpectSameGeometry(originalConfig->GetFuselage("engine12").GetLoft()->Shape(), convertedSolids[0]);
     ExpectSameGeometry(originalConfig->GetFuselage("engine12_spinner_shape").GetLoft()->Shape(), convertedSolids[1]);
+}
+
+TEST_F(GA9NacelleComparison, ParentWingHasSpanAndThickness)
+{
+    const PNamedShape originalWing = originalConfig->GetWing("wing").GetLoft();
+    const PNamedShape convertedWing = convertedConfig->GetWing("wing").GetLoft();
+    ASSERT_TRUE(originalWing);
+    ASSERT_TRUE(convertedWing);
+
+    ExpectSameGeometry(originalWing->Shape(), convertedWing->Shape());
+    const auto bounds = Bounds(convertedWing->Shape());
+    EXPECT_GT(bounds[4] - bounds[1], 1.0) << "wing span in y";
+    EXPECT_GT(bounds[5] - bounds[2], 0.01) << "wing thickness in z";
 }
 
 TEST_F(GA9NacelleComparison, MirroredBodiesMatchPseudoFuselages)
@@ -159,7 +172,7 @@ TEST_F(GA9NacelleComparison, MirroredBodiesMatchPseudoFuselages)
     const auto convertedSolids = Solids(converted);
     ASSERT_EQ(convertedSolids.size(), 2);
 
-    ExpectSameGeometry(originalConfig->GetFuselage("engine12_shape").GetMirroredLoft()->Shape(), convertedSolids[0]);
+    ExpectSameGeometry(originalConfig->GetFuselage("engine12").GetMirroredLoft()->Shape(), convertedSolids[0]);
     ExpectSameGeometry(originalConfig->GetFuselage("engine12_spinner_shape").GetMirroredLoft()->Shape(), convertedSolids[1]);
 }
 

@@ -66,15 +66,6 @@ std::array<double, 6> Bounds(const PNamedShape& shape)
     return Bounds(shape->Shape());
 }
 
-void ExpectBoundsNear(const std::array<double, 6>& actual,
-                      const std::array<double, 6>& expected,
-                      double tolerance = 1e-8)
-{
-    for (size_t i = 0; i < actual.size(); ++i) {
-        EXPECT_NEAR(actual[i], expected[i], tolerance) << "bound index " << i;
-    }
-}
-
 void ExpectTranslation(const std::array<double, 6>& original,
                        const std::array<double, 6>& transformed,
                        double dx, double dy, double dz)
@@ -164,6 +155,22 @@ TEST_F(NacelleVariants, ShapeNamesUsePositionUID)
     }
 }
 
+TEST_F(NacelleVariants, PositionsAreSeparatedAlongY)
+{
+    const std::array<const char*, 9> uids = {
+        "referenceMultiPosition", "referencePolarPosition", "inlinePolarPosition",
+        "inlineMultiPosition", "inheritVariantPosition", "inheritPolarPosition",
+        "inheritMultiPosition", "inheritDirectPosition", "referenceDirectPosition"
+    };
+    const std::array<double, 9> expectedY = {4, 8, 12, 16, 20, 24, 28, 32, 36};
+
+    for (size_t i = 0; i < uids.size(); ++i) {
+        const auto bounds = Bounds(Position(uids[i]).GetLoft());
+        const double centerY = (bounds[1] + bounds[4]) / 2.0;
+        EXPECT_NEAR(centerY, expectedY[i], 1e-5) << uids[i];
+    }
+}
+
 TEST_F(NacelleVariants, TransformationIsAppliedOnceAndSharedContextIsIsolated)
 {
     auto& first = Position("referenceMultiPosition");
@@ -171,10 +178,15 @@ TEST_F(NacelleVariants, TransformationIsAppliedOnceAndSharedContextIsIsolated)
 
     const auto firstOriginal = Bounds(first.GetLoft());
     const auto secondOriginal = Bounds(second.GetLoft());
-    ExpectBoundsNear(firstOriginal, secondOriginal);
+    const tigl::CTiglPoint firstStart = first.GetTranslation();
+    const tigl::CTiglPoint secondStart = second.GetTranslation();
+    ExpectTranslation(firstOriginal, secondOriginal,
+                      secondStart.x - firstStart.x,
+                      secondStart.y - firstStart.y,
+                      secondStart.z - firstStart.z);
 
-    first.GetTransformation().setTranslation(tigl::CTiglPoint(10, 20, 30));
-    second.GetTransformation().setTranslation(tigl::CTiglPoint(-4, -5, -6));
+    first.GetTransformation().setTranslation(tigl::CTiglPoint(firstStart.x + 10, firstStart.y + 20, firstStart.z + 30));
+    second.GetTransformation().setTranslation(tigl::CTiglPoint(secondStart.x - 4, secondStart.y - 5, secondStart.z - 6));
 
     ExpectTranslation(firstOriginal, Bounds(first.GetLoft()), 10, 20, 30);
     ExpectTranslation(secondOriginal, Bounds(second.GetLoft()), -4, -5, -6);
@@ -351,19 +363,18 @@ TEST(NacelleVariantsStandalone, GuideLoftFailureRaisesErrorInsteadOfCrashing)
     TiglCPACSConfigurationHandle tiglHandle = -1;
     ASSERT_EQ(tixiOpenDocument("TestData/nacelleVariants.xml", &tixiHandle), SUCCESS);
 
-    // A single guide does not form closed loft cells with the two profiles.
-    // Remove three guides before reading the configuration to exercise the
-    // OpenCASCADE guide-loft failure path.
-    const std::string guidesPath =
+    // Leave only one guide in the first GA9 body. A single guide does not
+    // form closed loft cells, exercising the OpenCASCADE failure path.
+    const std::string shapePath =
         "/cpacs/vehicles/engines/engine[@uID='variantEngine']/nacelles/nacelle[@uID='standardMulti']"
-        "/multiSectionNacelle/multiSegmentShapes/multiSegmentShape[1]/segments/segment/guideCurves";
-    const std::array<const char*, 3> removedGuides = {
-        "standardBody_guide1", "standardBody_guide2", "standardBody_guide3"
-    };
-    for (const char* uid : removedGuides) {
-        const std::string path = guidesPath + "/guideCurve[@uID='" + uid + "']";
+        "/multiSectionNacelle/multiSegmentShapes/multiSegmentShape[1]";
+    const std::string firstSegmentGuides = shapePath + "/segments/segment[1]/guideCurves";
+    for (int index = 4; index >= 2; --index) {
+        const std::string path = firstSegmentGuides + "/guideCurve[" + std::to_string(index) + "]";
         ASSERT_EQ(tixiRemoveElement(tixiHandle, path.c_str()), SUCCESS);
     }
+    const std::string secondSegmentGuides = shapePath + "/segments/segment[2]/guideCurves";
+    ASSERT_EQ(tixiRemoveElement(tixiHandle, secondSegmentGuides.c_str()), SUCCESS);
 
     ASSERT_EQ(tiglOpenCPACSConfiguration(tixiHandle, "variantAircraft", &tiglHandle), TIGL_SUCCESS);
     auto& config = tigl::CCPACSConfigurationManager::GetInstance().GetConfiguration(tiglHandle);

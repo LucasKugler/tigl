@@ -23,86 +23,226 @@
                             <multiSegmentShapes>
                                 <multiSegmentShape>
                                     <sections>
-                                        <section uID="standardBody_sec1">
-                                            <name>standardBody_sec1</name>
-                                            <transformation />
+                                        <section uID="standardGA9_engine12_Sec1">
+                                            <name>engine12_Sec1</name>
+                                            <description>engine12_Sec1</description>
+                                            <transformation>
+                                                <scaling>
+                                                    <x>1.0</x>
+                                                    <y>1.0</y>
+                                                    <z>1.0</z>
+                                                </scaling>
+                                                <rotation>
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </rotation>
+                                                <translation refType="absGlobal">
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </translation>
+                                            </transformation>
                                             <elements>
-                                                <element uID="standardBody_sec1_element">
-                                                    <name>standardBody_sec1_element</name>
-                                                    <profileUID>Circle</profileUID>
+                                                <element uID="standardGA9_engine12_Sec1_Elem1">
+                                                    <name>engine12_Sec1_Elem1</name>
+                                                    <description>engine12_Sec1_Element1</description>
+                                                    <profileUID>GA9Circle</profileUID>
                                                     <transformation>
                                                         <scaling>
-                                                            <x>1</x>
-                                                            <y>0.3</y>
-                                                            <z>0.3</z>
+                                                            <x>1.0</x>
+                                                            <y>0.24965761019060126</y>
+                                                            <z>0.30015687478923414</z>
                                                         </scaling>
+                                                        <rotation>
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </rotation>
+                                                        <translation refType="absGlobal">
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </translation>
                                                     </transformation>
                                                 </element>
                                             </elements>
                                         </section>
-                                        <section uID="standardBody_sec2">
-                                            <name>standardBody_sec2</name>
-                                            <transformation />
+                                        <section uID="standardGA9_engine12_Sec21">
+                                            <name>engine12_Sec21</name>
+                                            <description>engine12_Sec21</description>
+                                            <transformation>
+                                                <scaling>
+                                                    <x>1.0</x>
+                                                    <y>1.0</y>
+                                                    <z>1.0</z>
+                                                </scaling>
+                                                <rotation>
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </rotation>
+                                                <translation refType="absGlobal">
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>-0.02205514044976152</z>
+                                                </translation>
+                                            </transformation>
                                             <elements>
-                                                <element uID="standardBody_sec2_element">
-                                                    <name>standardBody_sec2_element</name>
-                                                    <profileUID>Circle</profileUID>
+                                                <element uID="standardGA9_engine12_Sec21_Elem1">
+                                                    <name>engine12_Sec21_Elem1</name>
+                                                    <description>engine12_Sec21_Element1</description>
+                                                    <profileUID>GA9Circle</profileUID>
                                                     <transformation>
                                                         <scaling>
-                                                            <x>1</x>
-                                                            <y>0.24</y>
-                                                            <z>0.24</z>
+                                                            <x>1.0</x>
+                                                            <y>0.32962758674662695</y>
+                                                            <z>0.3598980321318694</z>
                                                         </scaling>
+                                                        <rotation>
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </rotation>
+                                                        <translation refType="absGlobal">
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </translation>
+                                                    </transformation>
+                                                </element>
+                                            </elements>
+                                        </section>
+                                        <section uID="standardGA9_engine12_Sec41">
+                                            <name>engine12_Sec41</name>
+                                            <description>engine12_Sec41</description>
+                                            <transformation>
+                                                <scaling>
+                                                    <x>1.0</x>
+                                                    <y>1.0</y>
+                                                    <z>1.0</z>
+                                                </scaling>
+                                                <rotation>
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </rotation>
+                                                <translation refType="absGlobal">
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>-0.18719489457576685</z>
+                                                </translation>
+                                            </transformation>
+                                            <elements>
+                                                <element uID="standardGA9_engine12_Sec41_Elem1">
+                                                    <name>engine12_Sec41_Elem1</name>
+                                                    <description>engine12_Sec41_Element1</description>
+                                                    <profileUID>GA9Circle</profileUID>
+                                                    <transformation>
+                                                        <scaling>
+                                                            <x>1.0</x>
+                                                            <y>0.11765781125071618</y>
+                                                            <z>0.12015705663638758</z>
+                                                        </scaling>
+                                                        <rotation>
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </rotation>
+                                                        <translation refType="absGlobal">
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </translation>
                                                     </transformation>
                                                 </element>
                                             </elements>
                                         </section>
                                     </sections>
                                     <positionings>
-                                        <positioning uID="standardBody_pos1">
-                                            <name>standardBody_pos1</name>
-                                            <length>0.0</length>
+                                        <positioning uID="standardGA9_engine12_shape_reducedPos1">
+                                            <name>engine12_shape reduced positioning 1</name>
+                                            <length>0</length>
                                             <sweepAngle>90</sweepAngle>
                                             <dihedralAngle>0</dihedralAngle>
-                                            <toSectionUID>standardBody_sec1</toSectionUID>
+                                            <toSectionUID>standardGA9_engine12_Sec1</toSectionUID>
                                         </positioning>
-                                        <positioning uID="standardBody_pos2">
-                                            <name>standardBody_pos2</name>
-                                            <length>1.0</length>
+                                        <positioning uID="standardGA9_engine12_shape_reducedPos2">
+                                            <name>engine12_shape reduced positioning 2</name>
+                                            <length>1.3260764189775576</length>
                                             <sweepAngle>90</sweepAngle>
                                             <dihedralAngle>0</dihedralAngle>
-                                            <fromSectionUID>standardBody_sec1</fromSectionUID>
-                                            <toSectionUID>standardBody_sec2</toSectionUID>
+                                            <fromSectionUID>standardGA9_engine12_Sec1</fromSectionUID>
+                                            <toSectionUID>standardGA9_engine12_Sec21</toSectionUID>
+                                        </positioning>
+                                        <positioning uID="standardGA9_engine12_shape_reducedPos3">
+                                            <name>engine12_shape reduced positioning 3</name>
+                                            <length>1.3260764189775576</length>
+                                            <sweepAngle>90</sweepAngle>
+                                            <dihedralAngle>0</dihedralAngle>
+                                            <fromSectionUID>standardGA9_engine12_Sec21</fromSectionUID>
+                                            <toSectionUID>standardGA9_engine12_Sec41</toSectionUID>
                                         </positioning>
                                     </positionings>
                                     <segments>
-                                        <segment uID="standardBody_segment">
-                                            <name>standardBody_segment</name>
-                                            <fromElementUID>standardBody_sec1_element</fromElementUID>
-                                            <toElementUID>standardBody_sec2_element</toElementUID>
+                                        <segment uID="standardGA9_engine12_shape_reducedSeg1">
+                                            <name>engine12_shape reduced segment 1</name>
+                                            <fromElementUID>standardGA9_engine12_Sec1_Elem1</fromElementUID>
+                                            <toElementUID>standardGA9_engine12_Sec21_Elem1</toElementUID>
                                             <guideCurves>
-                                                <guideCurve uID="standardBody_guide0">
-                                                    <name>standardBody guide 0</name>
-                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg1_guide1">
+                                                    <name>standardGA9_engine12_shape_reducedSeg1_guide1 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
                                                     <fromRelativeCircumference>0.0</fromRelativeCircumference>
                                                     <toRelativeCircumference>0.0</toRelativeCircumference>
                                                 </guideCurve>
-                                                <guideCurve uID="standardBody_guide1">
-                                                    <name>standardBody guide 1</name>
-                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg1_guide2">
+                                                    <name>standardGA9_engine12_shape_reducedSeg1_guide2 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
                                                     <fromRelativeCircumference>0.25</fromRelativeCircumference>
                                                     <toRelativeCircumference>0.25</toRelativeCircumference>
                                                 </guideCurve>
-                                                <guideCurve uID="standardBody_guide2">
-                                                    <name>standardBody guide 2</name>
-                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg1_guide3">
+                                                    <name>standardGA9_engine12_shape_reducedSeg1_guide3 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
                                                     <fromRelativeCircumference>0.5</fromRelativeCircumference>
                                                     <toRelativeCircumference>0.5</toRelativeCircumference>
                                                 </guideCurve>
-                                                <guideCurve uID="standardBody_guide3">
-                                                    <name>standardBody guide 3</name>
-                                                    <guideCurveProfileUID>standardBody_guideProfile</guideCurveProfileUID>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg1_guide4">
+                                                    <name>standardGA9_engine12_shape_reducedSeg1_guide4 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
                                                     <fromRelativeCircumference>0.75</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.75</toRelativeCircumference>
+                                                </guideCurve>
+                                            </guideCurves>
+                                        </segment>
+                                        <segment uID="standardGA9_engine12_shape_reducedSeg2">
+                                            <name>engine12_shape reduced segment 2</name>
+                                            <fromElementUID>standardGA9_engine12_Sec21_Elem1</fromElementUID>
+                                            <toElementUID>standardGA9_engine12_Sec41_Elem1</toElementUID>
+                                            <guideCurves>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg2_guide1">
+                                                    <name>standardGA9_engine12_shape_reducedSeg2_guide1 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_shape_reducedSeg1_guide1</fromGuideCurveUID>
+                                                    <toRelativeCircumference>0.0</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg2_guide2">
+                                                    <name>standardGA9_engine12_shape_reducedSeg2_guide2 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_shape_reducedSeg1_guide2</fromGuideCurveUID>
+                                                    <toRelativeCircumference>0.25</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg2_guide3">
+                                                    <name>standardGA9_engine12_shape_reducedSeg2_guide3 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_shape_reducedSeg1_guide3</fromGuideCurveUID>
+                                                    <toRelativeCircumference>0.5</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_shape_reducedSeg2_guide4">
+                                                    <name>standardGA9_engine12_shape_reducedSeg2_guide4 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_shape_reducedSeg1_guide4</fromGuideCurveUID>
                                                     <toRelativeCircumference>0.75</toRelativeCircumference>
                                                 </guideCurve>
                                             </guideCurves>
@@ -111,58 +251,229 @@
                                 </multiSegmentShape>
                                 <multiSegmentShape>
                                     <sections>
-                                        <section uID="standardSpinner_sec1">
-                                            <name>standardSpinner_sec1</name>
+                                        <section uID="standardGA9_engine12_spinner_Sec1">
+                                            <name>engine12_spinner_Sec1</name>
+                                            <description>engine12_spinner_Sec1</description>
                                             <transformation>
-                                                <translation>
-                                                    <x>-0.5</x>
-                                                    <y>0</y>
-                                                    <z>0</z>
+                                                <scaling>
+                                                    <x>1.0</x>
+                                                    <y>1.0</y>
+                                                    <z>1.0</z>
+                                                </scaling>
+                                                <rotation>
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </rotation>
+                                                <translation refType="absGlobal">
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
                                                 </translation>
                                             </transformation>
                                             <elements>
-                                                <element uID="standardSpinner_sec1_element">
-                                                    <name>standardSpinner_sec1_element</name>
-                                                    <profileUID>Circle</profileUID>
+                                                <element uID="standardGA9_engine12_spinner_Sec1_Elem1">
+                                                    <name>engine12_spinner_Sec1_Elem1</name>
+                                                    <description>engine12_spinner_Sec1_Element1</description>
+                                                    <profileUID>GA9Circle</profileUID>
                                                     <transformation>
                                                         <scaling>
-                                                            <x>1</x>
-                                                            <y>0.1</y>
-                                                            <z>0.1</z>
+                                                            <x>1.0</x>
+                                                            <y>0.036983968379885664</y>
+                                                            <z>0.036983968379885664</z>
                                                         </scaling>
+                                                        <rotation>
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </rotation>
+                                                        <translation refType="absGlobal">
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </translation>
                                                     </transformation>
                                                 </element>
                                             </elements>
                                         </section>
-                                        <section uID="standardSpinner_sec2">
-                                            <name>standardSpinner_sec2</name>
+                                        <section uID="standardGA9_engine12_spinner_Sec5">
+                                            <name>engine12_spinner_Sec5</name>
+                                            <description>engine12_spinner_Sec5</description>
                                             <transformation>
-                                                <translation>
+                                                <scaling>
+                                                    <x>1.0</x>
+                                                    <y>1.0</y>
+                                                    <z>1.0</z>
+                                                </scaling>
+                                                <rotation>
                                                     <x>0.0</x>
-                                                    <y>0</y>
-                                                    <z>0</z>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </rotation>
+                                                <translation refType="absGlobal">
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
                                                 </translation>
                                             </transformation>
                                             <elements>
-                                                <element uID="standardSpinner_sec2_element">
-                                                    <name>standardSpinner_sec2_element</name>
-                                                    <profileUID>Circle</profileUID>
+                                                <element uID="standardGA9_engine12_spinner_Sec5_Elem1">
+                                                    <name>engine12_spinner_Sec5_Elem1</name>
+                                                    <description>engine12_spinner_Sec5_Element1</description>
+                                                    <profileUID>GA9Circle</profileUID>
                                                     <transformation>
                                                         <scaling>
-                                                            <x>1</x>
-                                                            <y>0.08</y>
-                                                            <z>0.08</z>
+                                                            <x>1.0</x>
+                                                            <y>0.17544687081027516</y>
+                                                            <z>0.17544687081027516</z>
                                                         </scaling>
+                                                        <rotation>
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </rotation>
+                                                        <translation refType="absGlobal">
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </translation>
+                                                    </transformation>
+                                                </element>
+                                            </elements>
+                                        </section>
+                                        <section uID="standardGA9_engine12_spinner_Sec9">
+                                            <name>engine12_spinner_Sec9</name>
+                                            <description>engine12_spinner_Sec9</description>
+                                            <transformation>
+                                                <scaling>
+                                                    <x>1.0</x>
+                                                    <y>1.0</y>
+                                                    <z>1.0</z>
+                                                </scaling>
+                                                <rotation>
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </rotation>
+                                                <translation refType="absGlobal">
+                                                    <x>0.0</x>
+                                                    <y>0.0</y>
+                                                    <z>0.0</z>
+                                                </translation>
+                                            </transformation>
+                                            <elements>
+                                                <element uID="standardGA9_engine12_spinner_Sec9_Elem1">
+                                                    <name>engine12_spinner_Sec9_Elem1</name>
+                                                    <description>engine12_spinner_Sec9_Element1</description>
+                                                    <profileUID>GA9Circle</profileUID>
+                                                    <transformation>
+                                                        <scaling>
+                                                            <x>1.0</x>
+                                                            <y>0.1848</y>
+                                                            <z>0.1848</z>
+                                                        </scaling>
+                                                        <rotation>
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </rotation>
+                                                        <translation refType="absGlobal">
+                                                            <x>0.0</x>
+                                                            <y>0.0</y>
+                                                            <z>0.0</z>
+                                                        </translation>
                                                     </transformation>
                                                 </element>
                                             </elements>
                                         </section>
                                     </sections>
+                                    <positionings>
+                                        <positioning uID="standardGA9_engine12_spinner_shape_reducedPos1">
+                                            <name>engine12_spinner_shape reduced positioning 1</name>
+                                            <length>-0.60287021401600016</length>
+                                            <sweepAngle>90</sweepAngle>
+                                            <dihedralAngle>0</dihedralAngle>
+                                            <toSectionUID>standardGA9_engine12_spinner_Sec1</toSectionUID>
+                                        </positioning>
+                                        <positioning uID="standardGA9_engine12_spinner_shape_reducedPos2">
+                                            <name>engine12_spinner_shape reduced positioning 2</name>
+                                            <length>0.26400000000000001</length>
+                                            <sweepAngle>90</sweepAngle>
+                                            <dihedralAngle>0</dihedralAngle>
+                                            <fromSectionUID>standardGA9_engine12_spinner_Sec1</fromSectionUID>
+                                            <toSectionUID>standardGA9_engine12_spinner_Sec5</toSectionUID>
+                                        </positioning>
+                                        <positioning uID="standardGA9_engine12_spinner_shape_reducedPos3">
+                                            <name>engine12_spinner_shape reduced positioning 3</name>
+                                            <length>0.33887021401600015</length>
+                                            <sweepAngle>90</sweepAngle>
+                                            <dihedralAngle>0</dihedralAngle>
+                                            <fromSectionUID>standardGA9_engine12_spinner_Sec5</fromSectionUID>
+                                            <toSectionUID>standardGA9_engine12_spinner_Sec9</toSectionUID>
+                                        </positioning>
+                                    </positionings>
                                     <segments>
-                                        <segment uID="standardSpinner_segment">
-                                            <name>standardSpinner_segment</name>
-                                            <fromElementUID>standardSpinner_sec1_element</fromElementUID>
-                                            <toElementUID>standardSpinner_sec2_element</toElementUID>
+                                        <segment uID="standardGA9_engine12_spinner_shape_reducedSeg1">
+                                            <name>engine12_spinner_shape reduced segment 1</name>
+                                            <fromElementUID>standardGA9_engine12_spinner_Sec1_Elem1</fromElementUID>
+                                            <toElementUID>standardGA9_engine12_spinner_Sec5_Elem1</toElementUID>
+                                            <guideCurves>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg1_guide1">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg1_guide1 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.0</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.0</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg1_guide2">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg1_guide2 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.25</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.25</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg1_guide3">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg1_guide3 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.5</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.5</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg1_guide4">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg1_guide4 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromRelativeCircumference>0.75</fromRelativeCircumference>
+                                                    <toRelativeCircumference>0.75</toRelativeCircumference>
+                                                </guideCurve>
+                                            </guideCurves>
+                                        </segment>
+                                        <segment uID="standardGA9_engine12_spinner_shape_reducedSeg2">
+                                            <name>engine12_spinner_shape reduced segment 2</name>
+                                            <fromElementUID>standardGA9_engine12_spinner_Sec5_Elem1</fromElementUID>
+                                            <toElementUID>standardGA9_engine12_spinner_Sec9_Elem1</toElementUID>
+                                            <guideCurves>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg2_guide1">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg2_guide1 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_spinner_shape_reducedSeg1_guide1</fromGuideCurveUID>
+                                                    <toRelativeCircumference>0.0</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg2_guide2">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg2_guide2 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_spinner_shape_reducedSeg1_guide2</fromGuideCurveUID>
+                                                    <toRelativeCircumference>0.25</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg2_guide3">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg2_guide3 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_spinner_shape_reducedSeg1_guide3</fromGuideCurveUID>
+                                                    <toRelativeCircumference>0.5</toRelativeCircumference>
+                                                </guideCurve>
+                                                <guideCurve uID="standardGA9_engine12_spinner_shape_reducedSeg2_guide4">
+                                                    <name>standardGA9_engine12_spinner_shape_reducedSeg2_guide4 name</name>
+                                                    <guideCurveProfileUID>ga9GuideProfile</guideCurveProfileUID>
+                                                    <fromGuideCurveUID>standardGA9_engine12_spinner_shape_reducedSeg1_guide4</fromGuideCurveUID>
+                                                    <toRelativeCircumference>0.75</toRelativeCircumference>
+                                                </guideCurve>
+                                            </guideCurves>
                                         </segment>
                                     </segments>
                                 </multiSegmentShape>
@@ -411,7 +722,13 @@
                         <name>referenceMultiPosition</name>
                         <engineUID>variantEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>4</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                         <nacelleSelection>
                             <nacelleUID>standardMulti</nacelleUID>
                         </nacelleSelection>
@@ -420,7 +737,13 @@
                         <name>referencePolarPosition</name>
                         <engineUID>variantEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>8</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                         <nacelleSelection>
                             <nacelleUID>alternatePolar</nacelleUID>
                         </nacelleSelection>
@@ -429,7 +752,13 @@
                         <name>inlinePolarPosition</name>
                         <engineUID>variantEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>12</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                         <nacelleSelection>
                             <polarNacelle>
                                 <fanCowl uID="positionPolarInline_fanCowl">
@@ -467,7 +796,13 @@
                         <name>inlineMultiPosition</name>
                         <engineUID>variantEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>16</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                         <nacelleSelection>
                             <multiSectionNacelle>
                                 <multiSegmentShapes>
@@ -598,31 +933,61 @@
                         <name>inheritVariantPosition</name>
                         <engineUID>variantEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>20</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                     </engine>
                     <engine uID="inheritPolarPosition">
                         <name>inheritPolarPosition</name>
                         <engineUID>inlinePolarEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>24</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                     </engine>
                     <engine uID="inheritMultiPosition">
                         <name>inheritMultiPosition</name>
                         <engineUID>inlineMultiEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>28</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                     </engine>
                     <engine uID="inheritDirectPosition">
                         <name>inheritDirectPosition</name>
                         <engineUID>directPolarEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>32</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                     </engine>
                     <engine uID="referenceDirectPosition">
                         <name>referenceDirectPosition</name>
                         <engineUID>directPolarEngine</engineUID>
                         <parentUID>parentFuselage</parentUID>
-                        <transformation />
+                        <transformation>
+                            <translation>
+                                <x>0</x>
+                                <y>36</y>
+                                <z>0</z>
+                            </translation>
+                        </transformation>
                         <nacelleSelection>
                             <nacelleUID>directPolar_nacelle</nacelleUID>
                         </nacelleSelection>
@@ -632,8 +997,8 @@
         </aircraft>
         <profiles>
             <guideCurves>
-                <guideCurveProfile uID="standardBody_guideProfile">
-                    <name>Standard body guide profile</name>
+                <guideCurveProfile uID="ga9GuideProfile">
+                    <name>GA9 guide profile</name>
                     <pointList>
                         <rX mapType="vector">0.0</rX>
                         <rY mapType="vector">0.5</rY>
@@ -653,6 +1018,15 @@
                             <lowerHeightFraction>0.5</lowerHeightFraction>
                         </superEllipse>
                     </standardProfile>
+                </fuselageProfile>
+                <fuselageProfile uID="GA9Circle">
+                    <name>Circle Profile</name>
+                    <description>Profile generated automatically by openAD cpacs-export</description>
+                    <pointList>
+                        <x mapType="vector">0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0</x>
+                        <y mapType="vector">1.0;0.9969173337;0.9876883406;0.9723699204;0.9510565163;0.9238795325;0.8910065242;0.8526401644;0.8090169944;0.7604059656;0.7071067812;0.6494480483;0.5877852523;0.5224985647;0.4539904997;0.3826834324;0.3090169944;0.2334453639;0.156434465;0.0784590957;0.0;-0.0784590957;-0.156434465;-0.2334453639;-0.3090169944;-0.3826834324;-0.4539904997;-0.5224985647;-0.5877852523;-0.6494480483;-0.7071067812;-0.7604059656;-0.8090169944;-0.8526401644;-0.8910065242;-0.9238795325;-0.9510565163;-0.9723699204;-0.9876883406;-0.9969173337;-1.0;-0.9969173337;-0.9876883406;-0.9723699204;-0.9510565163;-0.9238795325;-0.8910065242;-0.8526401644;-0.8090169944;-0.7604059656;-0.7071067812;-0.6494480483;-0.5877852523;-0.5224985647;-0.4539904997;-0.3826834324;-0.3090169944;-0.2334453639;-0.156434465;-0.0784590957;-0.0;0.0784590957;0.156434465;0.2334453639;0.3090169944;0.3826834324;0.4539904997;0.5224985647;0.5877852523;0.6494480483;0.7071067812;0.7604059656;0.8090169944;0.8526401644;0.8910065242;0.9238795325;0.9510565163;0.9723699204;0.9876883406;0.9969173337;1.0</y>
+                        <z mapType="vector">0.0;0.0784590957;0.156434465;0.2334453639;0.3090169944;0.3826834324;0.4539904997;0.5224985647;0.5877852523;0.6494480483;0.7071067812;0.7604059656;0.8090169944;0.8526401644;0.8910065242;0.9238795325;0.9510565163;0.9723699204;0.9876883406;0.9969173337;1.0;0.9969173337;0.9876883406;0.9723699204;0.9510565163;0.9238795325;0.8910065242;0.8526401644;0.8090169944;0.7604059656;0.7071067812;0.6494480483;0.5877852523;0.5224985647;0.4539904997;0.3826834324;0.3090169944;0.2334453639;0.156434465;0.0784590957;0.0;-0.0784590957;-0.156434465;-0.2334453639;-0.3090169944;-0.3826834324;-0.4539904997;-0.5224985647;-0.5877852523;-0.6494480483;-0.7071067812;-0.7604059656;-0.8090169944;-0.8526401644;-0.8910065242;-0.9238795325;-0.9510565163;-0.9723699204;-0.9876883406;-0.9969173337;-1.0;-0.9969173337;-0.9876883406;-0.9723699204;-0.9510565163;-0.9238795325;-0.8910065242;-0.8526401644;-0.8090169944;-0.7604059656;-0.7071067812;-0.6494480483;-0.5877852523;-0.5224985647;-0.4539904997;-0.3826834324;-0.3090169944;-0.2334453639;-0.156434465;-0.0784590957;-0.0</z>
+                    </pointList>
                 </fuselageProfile>
             </fuselageProfiles>
             <nacelleProfiles>

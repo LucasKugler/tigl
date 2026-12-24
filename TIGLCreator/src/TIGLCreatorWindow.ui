@@ -285,6 +285,7 @@
    </attribute>
    <addaction name="newAction"/>
    <addaction name="openAction"/>
+   <addaction name="refreshAction"/>
    <addaction name="saveAction"/>
    <addaction name="closeAction"/>
    <addaction name="settingsAction"/>
@@ -397,6 +398,17 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+O</string>
+   </property>
+  </action>
+  <action name="refreshAction">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Refresh</string>
+   </property>
+   <property name="toolTip">
+    <string>Reload the current file from disk</string>
    </property>
   </action>
   <action name="openScriptAction">

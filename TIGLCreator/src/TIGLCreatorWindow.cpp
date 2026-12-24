@@ -26,7 +26,6 @@
 #include <QFileInfo>
 #include <QString>
 #include <QShortcut>
-#include <QTimer>
 #include <QProcessEnvironment>
 #include <QMessageBox>
 #include <Standard_Failure.hxx>
@@ -79,6 +78,8 @@ TIGLCreatorWindow::TIGLCreatorWindow()
     , cpacsConfiguration(nullptr)
 {
     setupUi(this);
+
+    refreshAction->setIcon(QIcon(":/gfx/refresh.png"));
 
     setTiglWindowTitle(QString("TiGLCreator"));
 
@@ -143,19 +144,6 @@ TIGLCreatorWindow::TIGLCreatorWindow()
     lightSourceManager = new TIGLCreatorLightSourceManager(myOCC, this);
     othersWidget->setLightSourceManager(lightSourceManager);
     myOCC->setLightSourceManager(lightSourceManager);
-
-    // we create a timer to workaround QFileSystemWatcher bug,
-    // which emits multiple signals in a few milliseconds. This caused
-    // TIGLCreator to also open a document many times.
-    // Now, when we get a signal, we start the timer and only after the
-    // timer times out, we reopen the cpacs config
-    openTimer = new QTimer(this);
-    openTimer->setSingleShot(true);
-    // the timeout of 200ms is a bit arbitrary but should be conservative enough
-    // to catch all events
-    openTimer->setInterval(200);
-
-    watcher = nullptr;
 
     //redirect everything to TIGL console, let error messages be printed in red
     stdoutStream = new QDebugStream(std::cout);
@@ -357,6 +345,7 @@ void TIGLCreatorWindow::closeConfiguration()
     setTiglWindowTitle(QString("TiGLCreator %1").arg(TIGL_MAJOR_VERSION));
     resetColorSaveButton(); // Reset the icon of the save button to show that the file has not been edited since the last save
 
+    currentConfigUid.clear();
     setCurrentFile("");
     undoStack->clear(); // when the document is closed, we remove all undo
     getScene()->GetShapeManager().clear();
@@ -381,7 +370,37 @@ void TIGLCreatorWindow::openRecentFile()
     }
 }
 
-void TIGLCreatorWindow::openFile(const QString& fileName, const QString& config_uid)
+bool TIGLCreatorWindow::confirmDiscardChanges()
+{
+    if (!cpacsConfiguration || !cpacsConfiguration->isConfigurationModifiedSinceLastSave()) {
+        return true;
+    }
+
+    QMessageBox msgBox(this);
+    msgBox.setWindowTitle(tr("Discard Changes"));
+    msgBox.setText(tr("The configuration has unsaved changes."));
+    msgBox.setInformativeText(tr("Continuing will discard these changes."));
+    msgBox.setStandardButtons(QMessageBox::Discard | QMessageBox::Cancel);
+    msgBox.setDefaultButton(QMessageBox::Cancel);
+    return msgBox.exec() == QMessageBox::Discard;
+}
+
+void TIGLCreatorWindow::detachCurrentConfiguration()
+{
+    modificatorModel->setCPACSConfiguration(nullptr);
+    undoStack->clear();
+}
+
+void TIGLCreatorWindow::destroyCurrentConfiguration()
+{
+    detachCurrentConfiguration();
+    TIGLCreatorDocument* oldConfiguration = cpacsConfiguration;
+    cpacsConfiguration = nullptr;
+    delete oldConfiguration;
+    currentConfigUid.clear();
+}
+
+bool TIGLCreatorWindow::openFile(const QString& fileName, const QString& config_uid)
 {
     QString      fileType;
     QFileInfo    fileInfo;
@@ -389,7 +408,7 @@ void TIGLCreatorWindow::openFile(const QString& fileName, const QString& config_
     TIGLCreatorInputOutput::FileFormat format;
     TIGLCreatorInputOutput reader;
     bool triangulation = false;
-    bool success;
+    bool success = false;
 
     TIGLCreatorScopedCommand command(getConsole());
     Q_UNUSED(command);
@@ -406,10 +425,11 @@ void TIGLCreatorWindow::openFile(const QString& fileName, const QString& config_
             TiglReturnCode tiglRet = config->openCpacsConfigurationFromFile(fileInfo.absoluteFilePath(), config_uid);
             if (tiglRet != TIGL_SUCCESS) {
                 delete config;
-                return;
+                return false;
             }
             delete cpacsConfiguration;
             cpacsConfiguration = config;
+            currentConfigUid = cpacsConfiguration->GetLoadedConfigurationUid();
 
             modificatorModel->setCPACSConfiguration(cpacsConfiguration);
             treeWidget->refresh();
@@ -436,43 +456,119 @@ void TIGLCreatorWindow::openFile(const QString& fileName, const QString& config_
                 format = TIGLCreatorInputOutput::FormatMESH;
                 triangulation = true;
             }
-            if (triangulation) {
-                success = reader.importTriangulation( fileInfo.absoluteFilePath(), format, *getScene() );
+            try {
+                if (triangulation) {
+                    success = reader.importTriangulation( fileInfo.absoluteFilePath(), format, *getScene() );
+                }
+                else {
+                    success = reader.importModel ( fileInfo.absoluteFilePath(), format, *getScene() );
+                }
             }
-            else {
-                success = reader.importModel ( fileInfo.absoluteFilePath(), format, *getScene() );
+            catch (const Standard_Failure& err) {
+                LOG(ERROR) << "Error importing file: " << err.GetMessageString();
+                success = false;
+                if (!triangulation) {
+                    QApplication::restoreOverrideCursor();
+                }
+            }
+            catch (const std::exception& err) {
+                LOG(ERROR) << "Error importing file: " << err.what();
+                success = false;
+                if (!triangulation) {
+                    QApplication::restoreOverrideCursor();
+                }
+            }
+            catch (...) {
+                LOG(ERROR) << "Unknown error importing file.";
+                success = false;
+                if (!triangulation) {
+                    QApplication::restoreOverrideCursor();
+                }
             }
         }
 
         if (success) {
+            if (fileType.toLower() != tr("xml")) {
+                currentConfigUid.clear();
+            }
             setCurrentFile(fileName);
             myOCC->viewAxo();
             myOCC->fitAll();
+            updateMenus();
         }
         else {
             displayErrorMessage("Error opening file " + fileName, "Error");
+            updateMenus();
         }
     }
+    return success;
 }
 
-void TIGLCreatorWindow::reopenFile()
+bool TIGLCreatorWindow::reopenFile()
 {
-    if (currentFile.suffix().toLower() == tr("xml")){
-        std::vector<std::string> displayedShapeNames = getScene()->GetShapeManager().GetDisplayedShapeNames();
-        
-        modificatorModel->setCPACSConfiguration(nullptr);
-        cpacsConfiguration->updateConfiguration();
-        modificatorModel->setCPACSConfiguration(cpacsConfiguration);
-        getScene()->deleteAllObjects();
-        for (const auto& name : displayedShapeNames) {
-                    cpacsConfiguration->drawComponentByUID(QString::fromStdString(name));
+    if (currentFile.fileName().isEmpty()) {
+        return false;
+    }
+
+    if (currentFile.suffix().toLower() != tr("xml")) {
+        if (!confirmDiscardChanges()) {
+            return false;
         }
-        treeWidget->refresh();
+        destroyCurrentConfiguration();
+        getScene()->deleteAllObjects();
+        const bool success = openFile(currentFile.absoluteFilePath());
+        if (!success) {
+            getScene()->deleteAllObjects();
+        }
+        updateMenus();
+        return success;
     }
-    else {
-        myScene->getContext()->EraseAll(Standard_False);
-        openFile(currentFile.absoluteFilePath());
+
+    if (currentConfigUid.isEmpty() && cpacsConfiguration && cpacsConfiguration->getCpacsHandle() > 0) {
+        currentConfigUid = cpacsConfiguration->GetLoadedConfigurationUid();
     }
+    if (currentConfigUid.isEmpty()) {
+        return false;
+    }
+
+    if (!confirmDiscardChanges()) {
+        return false;
+    }
+
+    detachCurrentConfiguration();
+    getScene()->deleteAllObjects();
+
+    bool newDocument = false;
+    if (!cpacsConfiguration) {
+        cpacsConfiguration = new TIGLCreatorDocument(this);
+        newDocument = true;
+    }
+    cpacsConfiguration->SetLoadedConfigurationFileName(currentFile.absoluteFilePath());
+    cpacsConfiguration->SetLoadedConfigurationUid(currentConfigUid);
+
+    if (!cpacsConfiguration->updateConfiguration()) {
+        TIGLCreatorDocument* failedConfiguration = cpacsConfiguration;
+        cpacsConfiguration = nullptr;
+        delete failedConfiguration;
+        getScene()->deleteAllObjects();
+        resetColorSaveButton();
+        updateMenus();
+        refreshAction->setEnabled(true);
+        statusMessage(tr("Refresh failed for %1").arg(currentFile.fileName()));
+        return false;
+    }
+
+    currentConfigUid = cpacsConfiguration->GetLoadedConfigurationUid();
+    modificatorModel->setCPACSConfiguration(cpacsConfiguration);
+    treeWidget->refresh();
+    if (newDocument) {
+        connectConfiguration();
+    }
+    cpacsConfiguration->configurationSaved();
+    resetColorSaveButton();
+    updateMenus();
+    statusMessage(tr("Refreshed %1").arg(currentFile.fileName()));
+    return true;
 }
 
 std::string TIGLCreatorWindow::readFileContent(char* fileName)
@@ -492,7 +588,7 @@ void TIGLCreatorWindow::openNewFile(const QString& templatePath)
 
     TIGLCreatorInputOutput reader;
     bool triangulation = false;
-    bool success;
+    bool success = false;
 
     TIGLCreatorScopedCommand command(getConsole());
     Q_UNUSED(command);
@@ -514,12 +610,14 @@ void TIGLCreatorWindow::openNewFile(const QString& templatePath)
             }
             delete cpacsConfiguration;
             cpacsConfiguration = config;
+            currentConfigUid = cpacsConfiguration->GetLoadedConfigurationUid();
 
             modificatorModel->setCPACSConfiguration(cpacsConfiguration);
             treeWidget->refresh();
 
             connectConfiguration();
             updateMenus();
+            setCurrentFile(""); // String-backed documents have no file to refresh.
             success = true;
         }
 
@@ -536,16 +634,12 @@ void TIGLCreatorWindow::openNewFile(const QString& templatePath)
 void TIGLCreatorWindow::setCurrentFile(const QString& fileName)
 {
     currentFile.setFile(fileName);
-    delete watcher;
-    watcher = new QFileSystemWatcher();
+    refreshAction->setEnabled(!currentFile.fileName().isEmpty());
 
     if (currentFile.fileName() != "") {
 
         setTiglWindowTitle(QString("%2 - TiGLCreator")
                                .arg(QDir::toNativeSeparators(currentFile.absoluteFilePath())));
-
-        watcher->addPath(currentFile.absoluteFilePath());
-        QObject::connect(watcher, SIGNAL(fileChanged(QString)), openTimer, SLOT(start()));
 
         QSettings settings("DLR SC-HPC", "TiGLCreator");
         QStringList files = settings.value("recentFileList").toStringList();
@@ -805,13 +899,11 @@ bool TIGLCreatorWindow::saveFile(QString fileName)
     // save the content into the current file
     QFile file(fileName);
     if (file.open(QFile::WriteOnly)) { // if file does not exist, open() try to create it
-        delete watcher ; // to remove the current watcher and not call it this time
-        watcher = nullptr;
         file.resize(0); // delete the content of the file
         QTextStream out(&file);
         out << tixiContent.c_str();
         file.close();
-        setCurrentFile(fileName); // will reset the watcher
+        setCurrentFile(fileName);
         cpacsConfiguration->configurationSaved(); // Resets modifiedSinceLastSave to check necessity of saving
         resetColorSaveButton(); // Reset the icon of the save button to show that the file has not been edited since the last save
         return true;
@@ -955,6 +1047,7 @@ void TIGLCreatorWindow::connectSignals()
 {
     connect(newAction, SIGNAL(triggered()), this, SLOT(newFile()));
     connect(openAction, SIGNAL(triggered()), this, SLOT(open()));
+    connect(refreshAction, SIGNAL(triggered()), this, SLOT(reopenFile()));
     connect(openScriptAction, SIGNAL(triggered()), this, SLOT(openScript()));
     connect(closeAction, SIGNAL(triggered()), this, SLOT(closeConfiguration()));
 
@@ -1039,8 +1132,6 @@ void TIGLCreatorWindow::connectSignals()
     showReflectionLinesAction->setEnabled(false);
 #endif
 
-
-    connect(openTimer, SIGNAL(timeout()), this, SLOT(reopenFile()));
 
     // The co-ordinates from the view
     connect( myOCC, SIGNAL(mouseMoved(Standard_Real,Standard_Real,Standard_Real)),
@@ -1160,6 +1251,11 @@ void TIGLCreatorWindow::updateMenus()
         }
     }
 
+    const bool hasConfiguration = hand > 0;
+    saveAction->setEnabled(hasConfiguration);
+    saveAsAction->setEnabled(hasConfiguration);
+    refreshAction->setEnabled(!currentFile.fileName().isEmpty());
+
     menuFuselages->setEnabled(nFuselages > 0);
     menuAircraft->setEnabled(nWings > 0 || nFuselages > 0);
 
@@ -1179,7 +1275,7 @@ void TIGLCreatorWindow::updateMenus()
     tiglExportWingColladaAction->setEnabled(nWings > 0);
     tiglExportWingCurvesBRepAction->setEnabled(nWings > 0);
 
-    closeAction->setEnabled(hand > 0);
+    closeAction->setEnabled(hasConfiguration || !currentFile.fileName().isEmpty());
 
     int nRotorBlades = 0;
     int nRotors = 0;
@@ -1319,8 +1415,13 @@ void TIGLCreatorWindow::drawVector()
 
 
 void TIGLCreatorWindow::updateScene() {
+    if (!cpacsConfiguration || cpacsConfiguration->getCpacsHandle() <= 0) {
+        return;
+    }
     myScene->deleteAllObjects();
-    cpacsConfiguration->drawConfiguration();
+    if (!cpacsConfiguration->drawConfiguration()) {
+        myScene->deleteAllObjects();
+    }
     cpacsConfiguration->configurationModifiedSinceLastSave();
 }
 

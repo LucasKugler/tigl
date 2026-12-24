@@ -319,13 +319,13 @@ Handle(V3d_Viewer) TIGLCreatorContext::createViewer( const Standard_ExtString aN
 /*! 
 \brief    Deletes all objects.
 
-        This function deletes all displayed objects from the AIS context.
+        This function deletes all objects, including hidden ones, from the AIS context.
         No parameters.
 */
 void TIGLCreatorContext::deleteAllObjects()
 {
     AIS_ListOfInteractive aList;
-    myContext->DisplayedObjects( aList );
+    myContext->ObjectsInside( aList );
     AIS_ListIteratorOfListOfInteractive aListIterator;
     for ( aListIterator.Initialize( aList ); aListIterator.More(); aListIterator.Next() ) {
         myContext->Remove( aListIterator.Value(), Standard_False);

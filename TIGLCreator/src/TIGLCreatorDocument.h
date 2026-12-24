@@ -53,6 +53,8 @@ public:
     TiglCPACSConfigurationHandle getCpacsHandle() const;
     QString GetLoadedConfigurationFileName() const;
     void SetLoadedConfigurationFileName(const QString& loadedConfigurationFileName);
+    QString GetLoadedConfigurationUid() const;
+    void SetLoadedConfigurationUid(const QString& loadedConfigurationUid);
 
     // Returns the CPACS configuration
     tigl::CCPACSConfiguration& GetConfiguration() const;
@@ -78,7 +80,7 @@ signals:
 
 public slots:
     // Aircraft slots
-    void drawConfiguration(bool WithDuctCutouts=false);
+    bool drawConfiguration(bool WithDuctCutouts=false);
     void drawConfigurationWithDuctCutouts();
     void drawAllFuselagesAndWingsSurfacePoints();
     void drawFusedAircraft();
@@ -87,7 +89,7 @@ public slots:
     void drawFarField();
     void drawSystems();
     void drawComponent();
-    void drawComponentByUID(const QString& uid);
+    bool drawComponentByUID(const QString& uid);
     void drawControlPointNet();
     void drawControlPointNetByUID(const QString& uid);
     void drawFlapsOverlay();
@@ -128,7 +130,7 @@ public slots:
     void drawRotorBladeShells(const QString& uid);
 
     // Rotorcraft slots
-    void drawRotorByUID(const QString& uid);
+    bool drawRotorByUID(const QString& uid);
     void drawRotor();
     void drawRotorDisk(const QString& uid);
     void showRotorProperties(const QString& uid);
@@ -157,7 +159,8 @@ public slots:
 
 
     // General slots
-    void updateConfiguration();
+    // Replaces the current model with the file contents. Returns false and leaves no active model on failure.
+    bool updateConfiguration();
 
 
 private slots:
@@ -187,6 +190,7 @@ private:
     TiglCPACSConfigurationHandle            m_cpacsHandle;
     TIGLCreatorWindow*                       app;
     QString                                 loadedConfigurationFileName;
+    QString                                 loadedConfigurationUid;
     TIGLCreatorContext*                      myScene;
 
     // Variable to store information on whether cpacs configuration was modified after last save.

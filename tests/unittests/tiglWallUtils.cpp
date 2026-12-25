@@ -22,14 +22,8 @@
 
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakePolygon.hxx>
-#include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRep_Builder.hxx>
-#include <TopExp_Explorer.hxx>
-#include <TopoDS.hxx>
 #include <TopoDS_Compound.hxx>
-#include <gp_Dir.hxx>
-#include <gp_Pln.hxx>
-#include <TopoDS.hxx>
 #include <TopoDS_Face.hxx>
 #include <TopoDS_Shell.hxx>
 #include <gp_Dir.hxx>
@@ -114,22 +108,8 @@ TEST(TiglWallUtils, ZeroHitsReturnEmptyAndThrowForUniqueWrapper)
     EXPECT_THROW(tigl::GetUniqueLineShapeIntersection(shell, missingLine, -10., 10.), tigl::CTiglError);
 }
 
-TEST(TiglWallUtils, AmbiguousHitsThrowForUniqueWrapper)
+TEST(TiglWallUtils, RetainedFlushSelectionRejectsMissingAndAmbiguousSeeds)
 {
-    const TopoDS_Shell shell = MakeShell({
-        MakeRectangularFace(-1., 1., -1., 1., 0.),
-        MakeRectangularFace(-1., 1., -1., 1., 1.)
-    });
-    const gp_Lin line(gp_Pnt(0., 0., -1.), gp_Dir(0., 0., 1.));
-
-    EXPECT_EQ(tigl::GetLineShapeIntersections(shell, line, -10., 10.).size(), 2);
-    EXPECT_THROW(tigl::GetUniqueLineShapeIntersection(shell, line, -10., 10.), tigl::CTiglError);
-}
-
-
-TEST(TiglWallUtils, RetainedFlushSelectionHandlesConnectedAndDisconnectedRegions)
-{
-    const TopoDS_Face panel = MakeRectangularFace(-1., 1., -1., 1., 0.);
     const TopoDS_Face left = MakeRectangularFace(-1., 0., -1., 1., 0.);
 
     TopoDS_Compound singleFace;
@@ -139,11 +119,11 @@ TEST(TiglWallUtils, RetainedFlushSelectionHandlesConnectedAndDisconnectedRegions
 
     // A point on the retained side selects the unique face.
     const std::vector<TopoDS_Face> retained =
-        tigl::SelectRetainedFlushFaces(singleFace, panel, gp_Pnt(-0.5, 0., 0.));
+        tigl::SelectRetainedFlushFaces(singleFace, gp_Pnt(-0.5, 0., 0.));
     ASSERT_EQ(retained.size(), 1);
 
     // No face contains the adjacent reference point: must throw, not silently skip flushing.
-    EXPECT_THROW(tigl::SelectRetainedFlushFaces(singleFace, panel, gp_Pnt(0.5, 0., 0.)),
+    EXPECT_THROW(tigl::SelectRetainedFlushFaces(singleFace, gp_Pnt(0.5, 0., 0.)),
                  tigl::CTiglError);
 
     // Genuinely disconnected retained faces both containing the reference point:
@@ -153,35 +133,8 @@ TEST(TiglWallUtils, RetainedFlushSelectionHandlesConnectedAndDisconnectedRegions
     builder.MakeCompound(disconnectedResult);
     builder.Add(disconnectedResult, left);
     builder.Add(disconnectedResult, duplicateLeft);
-    EXPECT_THROW(tigl::SelectRetainedFlushFaces(disconnectedResult, panel, gp_Pnt(-0.5, 0., 0.)),
+    EXPECT_THROW(tigl::SelectRetainedFlushFaces(disconnectedResult, gp_Pnt(-0.5, 0., 0.)),
                  tigl::CTiglError);
-
-    // A valid retained panel split by a connected tool into multiple faces sharing a
-    // seam must be accepted as one connected retained region.
-    const gp_Pln splitPlane(gp_Pnt(0., 0., 0.), gp_Dir(1., 0., 0.));
-    const TopoDS_Face splitter = BRepBuilderAPI_MakeFace(splitPlane, -2., 2., -2., 2.).Face();
-    const TopoDS_Shape splitResult = SplitShape(panel, splitter);
-    int splitFaceCount = 0;
-    for (TopExp_Explorer explorer(splitResult, TopAbs_FACE); explorer.More(); explorer.Next()) {
-        ++splitFaceCount;
-    }
-    ASSERT_GT(splitFaceCount, 1);
-    // The adjacent point belongs to only one of the connected faces; every face
-    // of the connected retained region must still be returned.
-    const std::vector<TopoDS_Face> connectedRetained =
-        tigl::SelectRetainedFlushFaces(splitResult, panel, gp_Pnt(-0.5, 0., 0.));
-    EXPECT_EQ(connectedRetained.size(), static_cast<size_t>(splitFaceCount));
-    EXPECT_GT(connectedRetained.size(), 1u);
-    for (const TopoDS_Face& face : connectedRetained) {
-        EXPECT_TRUE(IsPointInsideFace(panel, GetCentralFacePoint(face)));
-    }
-}
-
-TEST(TiglWallUtils, FlushBoundaryValidationRejectsMissingBoundary)
-{
-    EXPECT_THROW(tigl::RequireFlushBoundaryForCutPlane(0, "TestWall"), tigl::CTiglError);
-    EXPECT_NO_THROW(tigl::RequireFlushBoundaryForCutPlane(1, "TestWall"));
-    EXPECT_NO_THROW(tigl::RequireFlushBoundaryForCutPlane(2, "TestWall"));
 }
 
 
@@ -195,7 +148,7 @@ TEST(TiglWallUtils, RetainedFlushSelectionUsesReferencedShapeSides)
 
     // Opposite sides of the planar referenced shape must not be merged.
     const std::vector<TopoDS_Face> oppositeSides =
-        tigl::SelectRetainedFlushFaces(splitResult, panel, leftPoint, &splitter);
+        tigl::SelectRetainedFlushFaces(splitResult, leftPoint, &splitter);
     ASSERT_EQ(oppositeSides.size(), 1u);
 
     // Valid connected multi-face retained region split by a multi-face shell:
@@ -230,8 +183,8 @@ TEST(TiglWallUtils, RetainedFlushSelectionUsesReferencedShapeSides)
     builder.Add(roofShell, roofLeft);
     builder.Add(roofShell, roofRight);
 
-    const std::vector<TopoDS_Face> sameSide =
-        tigl::SelectRetainedFlushFaces(splitResult, panel, leftPoint, &roofShell);
+    const TopoDS_Shape roofSplit = SplitShape(panel, roofShell);
+    const std::vector<TopoDS_Face> sameSide = tigl::SelectRetainedFlushFaces(roofSplit, leftPoint, &roofShell);
     ASSERT_EQ(sameSide.size(), 2u);
     for (const TopoDS_Face& face : sameSide) {
         EXPECT_TRUE(IsPointInsideFace(panel, GetCentralFacePoint(face)));

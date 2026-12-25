@@ -37,18 +37,13 @@ TIGL_EXPORT gp_Pnt GetUniqueLineShapeIntersection(const TopoDS_Shape& shape,
                                                   double lastParameter,
                                                   double tolerance = 1.e-5);
 
-// Selects the connected retained face region of a flush-split result that lies
-// on the original wall panel and contains the adjacent wall-position base point.
+// Selects the connected retained face region from the panel fragments returned by
+// the splitter. A shared edge can connect faces; a vertex-only contact cannot.
 // Throws if no retained region or multiple disconnected retained regions contain
 // the point.
 TIGL_EXPORT std::vector<TopoDS_Face> SelectRetainedFlushFaces(const TopoDS_Shape& splitResult,
-                                                              const TopoDS_Face& referencePanel,
                                                               const gp_Pnt& adjacentBasePoint,
                                                               const TopoDS_Shape* referencedShape = nullptr);
-
-// Validates that a reliable flushed boundary was found before rebuilding cut
-// planes. Throws for boundaryType == 0 (no boundary detected).
-TIGL_EXPORT void RequireFlushBoundaryForCutPlane(int boundaryType, const std::string& context);
 
 template <typename T> const CCPACSWalls& GetWalls(const T* wallObject)
 {

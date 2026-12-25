@@ -112,7 +112,7 @@ CCPACSFuselage::~CCPACSFuselage()
 void CCPACSFuselage::InvalidateImpl(const boost::optional<std::string>& /*source*/) const
 {
     cleanLoft.clear();
-    loft.clear();
+    CTiglAbstractGeometricComponent::Reset();
     boundingBoxHeightWidthCache.clear();
     m_segments.Invalidate();
     if (m_structure)

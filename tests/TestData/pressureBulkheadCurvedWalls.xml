@@ -184,10 +184,23 @@
                     </alignment>
                   </framePosition>
                 </frame>
+                <frame uID="C02">
+                  <framePosition uID="C02_pos1">
+                    <structuralElementUID>frame1</structuralElementUID>
+                    <positionX>3.4</positionX>
+                    <referenceY>0.0</referenceY>
+                    <referenceZ>-3</referenceZ>
+                    <referenceAngle>0.0</referenceAngle>
+                  </framePosition>
+                </frame>
               </frames>
               <pressureBulkheads>
                 <pressureBulkhead uID="pressureBulkhead1">
                   <frameUID>C01</frameUID>
+                  <pressureBulkheadElementUID>pressureBulkheadElement1</pressureBulkheadElementUID>
+                </pressureBulkhead>
+                <pressureBulkhead uID="pressureBulkhead2">
+                  <frameUID>C02</frameUID>
                   <pressureBulkheadElementUID>pressureBulkheadElement1</pressureBulkheadElementUID>
                 </pressureBulkhead>
               </pressureBulkheads>
@@ -253,18 +266,33 @@
                     <y>0.0</y>
                     <z>0.0</z>
                   </wallPosition>
+                  <wallPosition uID="SamePanelStartPos">
+                    <bulkheadUID>pressureBulkhead2</bulkheadUID>
+                    <y>0.3</y>
+                    <z>-0.45</z>
+                  </wallPosition>
+                  <wallPosition uID="SamePanelEndPos">
+                    <bulkheadUID>pressureBulkhead1</bulkheadUID>
+                    <y>0.3</y>
+                    <z>-0.45</z>
+                  </wallPosition>
+                  <wallPosition uID="ShortFlushInsidePos">
+                    <x>5.96</x>
+                    <y>0.3</y>
+                    <z>0.0</z>
+                  </wallPosition>
                   <wallPosition uID="FlushBulkheadPos3">
                     <bulkheadUID>pressureBulkhead1</bulkheadUID>
                     <y>-0.25</y>
                     <z>0.0</z>
                   </wallPosition>
                   <wallPosition uID="BoundedPos1">
-                    <x>1.0</x>
+                    <x>5.97</x>
                     <y>0.0</y>
                     <z>0.2</z>
                   </wallPosition>
                   <wallPosition uID="BoundedPos2">
-                    <x>5.0</x>
+                    <x>5.99</x>
                     <y>0.0</y>
                     <z>0.2</z>
                   </wallPosition>
@@ -292,15 +320,6 @@
                   <wallSegment uID="WallStartFlush">
                     <phi>0.</phi>
                     <flushConnectionStart>true</flushConnectionStart>
-                    <flushConnectionEnd>false</flushConnectionEnd>
-                    <wallPositionUIDs>
-                      <wallPositionUID>FlushBulkheadPos1</wallPositionUID>
-                      <wallPositionUID>FlushInsidePos1</wallPositionUID>
-                    </wallPositionUIDs>
-                  </wallSegment>
-                  <wallSegment uID="WallStartNoFlush">
-                    <phi>0.</phi>
-                    <flushConnectionStart>false</flushConnectionStart>
                     <flushConnectionEnd>false</flushConnectionEnd>
                     <wallPositionUIDs>
                       <wallPositionUID>FlushBulkheadPos1</wallPositionUID>
@@ -335,26 +354,33 @@
                       <wallPositionUID>FlushBulkheadPos3</wallPositionUID>
                     </wallPositionUIDs>
                   </wallSegment>
-                  <wallSegment uID="WallBothNoFlush">
-                    <phi>0.</phi>
-                    <flushConnectionStart>false</flushConnectionStart>
-                    <flushConnectionEnd>false</flushConnectionEnd>
-                    <wallPositionUIDs>
-                      <wallPositionUID>FlushBulkheadPos2</wallPositionUID>
-                      <wallPositionUID>FlushInsidePos2</wallPositionUID>
-                      <wallPositionUID>FlushBulkheadPos3</wallPositionUID>
-                    </wallPositionUIDs>
-                  </wallSegment>
                   <wallSegment uID="WallBoundedByFlushed">
                     <phi>90.</phi>
                     <boundingElementUIDs>
-                      <boundingElementUID>WallEndFlush</boundingElementUID>
+                      <boundingElementUID>WallShortEndFlush</boundingElementUID>
                     </boundingElementUIDs>
                     <wallPositionUIDs>
                       <wallPositionUID>BoundedPos1</wallPositionUID>
                       <wallPositionUID>BoundedPos2</wallPositionUID>
                     </wallPositionUIDs>
                     <doubleSidedExtrusion>true</doubleSidedExtrusion>
+                  </wallSegment>
+                  <wallSegment uID="WallShortEndFlush">
+                    <phi>0.</phi>
+                    <flushConnectionEnd>true</flushConnectionEnd>
+                    <wallPositionUIDs>
+                      <wallPositionUID>ShortFlushInsidePos</wallPositionUID>
+                      <wallPositionUID>FlushBulkheadPos1</wallPositionUID>
+                    </wallPositionUIDs>
+                  </wallSegment>
+                  <wallSegment uID="WallSamePanelBothFlush">
+                    <phi>0.</phi>
+                    <flushConnectionStart>true</flushConnectionStart>
+                    <flushConnectionEnd>true</flushConnectionEnd>
+                    <wallPositionUIDs>
+                      <wallPositionUID>SamePanelStartPos</wallPositionUID>
+                      <wallPositionUID>SamePanelEndPos</wallPositionUID>
+                    </wallPositionUIDs>
                   </wallSegment>
                 </wallSegments>
               </walls>

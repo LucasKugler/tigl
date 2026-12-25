@@ -29,6 +29,7 @@
 #include <IntCurvesFace_ShapeIntersector.hxx>
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
+#include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
 #include <TopTools_IndexedMapOfShape.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Edge.hxx>
@@ -43,22 +44,7 @@
 namespace
 {
 
-double DistancePointToShape(const gp_Pnt& point, const TopoDS_Shape& shape)
-{
-    BRepExtrema_DistShapeShape distance(BRepBuilderAPI_MakeVertex(point).Vertex(), shape);
-    distance.Perform();
-    if (!distance.IsDone()) {
-        return std::numeric_limits<double>::max();
-    }
-    return distance.Value();
-}
-
-bool PointLiesOnShape(const gp_Pnt& point, const TopoDS_Shape& shape)
-{
-    return DistancePointToShape(point, shape) <= 1.e-4;
-}
-
-bool EdgeLiesOnShape(const TopoDS_Edge& edge, const TopoDS_Shape& shape)
+bool EdgeLiesOnShape(const TopoDS_Edge& edge, BRepExtrema_DistShapeShape& distance)
 {
     if (BRep_Tool::Degenerated(edge)) {
         return false;
@@ -66,44 +52,22 @@ bool EdgeLiesOnShape(const TopoDS_Edge& edge, const TopoDS_Shape& shape)
     const BRepAdaptor_Curve curve(edge);
     const double first = curve.FirstParameter();
     const double last  = curve.LastParameter();
-    if (first == last) {
-        return PointLiesOnShape(curve.Value(first), shape);
-    }
     for (double fraction : {0.25, 0.5, 0.75}) {
         const double parameter = first + (last - first) * fraction;
-        if (!PointLiesOnShape(curve.Value(parameter), shape)) {
+        distance.LoadS1(BRepBuilderAPI_MakeVertex(curve.Value(parameter)).Vertex());
+        if (!distance.Perform()) {
+            throw tigl::CTiglError("Cannot classify shared flush edge against the referenced shape.");
+        }
+        if (distance.Value() > 1.e-4) {
             return false;
         }
     }
     return true;
 }
 
-int GetFaceSideSign(const TopoDS_Face& face, const TopoDS_Shape& shape)
+int SideAtNearestPoint(const TopoDS_Face& toolFace, const gp_Pnt& nearestPoint, const gp_Pnt& testPoint)
 {
-    const gp_Pnt testPoint = GetCentralFacePoint(face);
-    double minDistance = std::numeric_limits<double>::max();
-    TopoDS_Face nearestShapeFace;
-    gp_Pnt nearestPoint;
-    bool found = false;
-    for (TopExp_Explorer explorer(shape, TopAbs_FACE); explorer.More(); explorer.Next()) {
-        const TopoDS_Face shapeFace = TopoDS::Face(explorer.Current());
-        BRepExtrema_DistShapeShape distance(BRepBuilderAPI_MakeVertex(testPoint).Vertex(), shapeFace);
-        distance.Perform();
-        if (!distance.IsDone() || distance.NbSolution() <= 0) {
-            continue;
-        }
-        if (distance.Value() < minDistance) {
-            minDistance = distance.Value();
-            nearestShapeFace = shapeFace;
-            nearestPoint = distance.PointOnShape2(1);
-            found = true;
-        }
-    }
-    if (!found) {
-        return 0;
-    }
-
-    const Handle(Geom_Surface) surface = BRep_Tool::Surface(nearestShapeFace);
+    const Handle(Geom_Surface) surface = BRep_Tool::Surface(toolFace);
     if (surface.IsNull()) {
         return 0;
     }
@@ -114,7 +78,7 @@ int GetFaceSideSign(const TopoDS_Face& face, const TopoDS_Shape& shape)
         return 0;
     }
     gp_Vec normal = properties.Normal();
-    if (nearestShapeFace.Orientation() == TopAbs_REVERSED) {
+    if (toolFace.Orientation() == TopAbs_REVERSED) {
         normal.Reverse();
     }
     const double side = normal.Dot(gp_Vec(nearestPoint, testPoint));
@@ -127,51 +91,31 @@ int GetFaceSideSign(const TopoDS_Face& face, const TopoDS_Shape& shape)
     return 0;
 }
 
-bool FacesConnectedByTopology(const TopoDS_Face& faceA,
-                              const TopoDS_Face& faceB,
-                              const TopTools_IndexedMapOfShape& edgesA,
-                              const TopTools_IndexedMapOfShape& edgesB,
-                              const TopTools_IndexedMapOfShape& verticesA,
-                              const TopTools_IndexedMapOfShape& verticesB,
-                              const TopoDS_Shape* referencedShape,
-                              int sideA,
-                              int sideB)
+int GetFaceSideSign(const TopoDS_Face& face, const TopoDS_Shape& shape)
 {
-    bool hasSharedEdge = false;
-    bool sharedTopologyOnShape = false;
-    for (int i = 1; i <= edgesA.Extent(); ++i) {
-        const TopoDS_Edge& edge = TopoDS::Edge(edgesA(i));
-        if (!edgesB.Contains(edge)) {
+    const gp_Pnt testPoint = GetCentralFacePoint(face);
+    const TopoDS_Vertex vertex = BRepBuilderAPI_MakeVertex(testPoint).Vertex();
+    double minDistance = std::numeric_limits<double>::max();
+    int sign = 0;
+    for (TopExp_Explorer explorer(shape, TopAbs_FACE); explorer.More(); explorer.Next()) {
+        const TopoDS_Face toolFace = TopoDS::Face(explorer.Current());
+        BRepExtrema_DistShapeShape distance(vertex, toolFace);
+        if (!distance.IsDone() || distance.Value() > minDistance + Precision::Confusion()) {
             continue;
         }
-        hasSharedEdge = true;
-        if (!referencedShape || !EdgeLiesOnShape(edge, *referencedShape)) {
-            return true;
-        }
-        sharedTopologyOnShape = true;
-    }
-    if (!hasSharedEdge) {
-        for (int i = 1; i <= verticesA.Extent(); ++i) {
-            const TopoDS_Vertex& vertexA = TopoDS::Vertex(verticesA(i));
-            if (!verticesB.Contains(vertexA)) {
-                continue;
+        const bool closer = distance.Value() < minDistance - Precision::Confusion();
+        minDistance = std::min(minDistance, distance.Value());
+        for (int i = 1; i <= distance.NbSolution(); ++i) {
+            const int candidate = SideAtNearestPoint(toolFace, distance.PointOnShape2(i), testPoint);
+            if (closer && i == 1) {
+                sign = candidate;
             }
-            if (!referencedShape || !PointLiesOnShape(BRep_Tool::Pnt(vertexA), *referencedShape)) {
-                return true;
+            else if (candidate != sign) {
+                sign = 0;
             }
-            sharedTopologyOnShape = true;
         }
     }
-
-    if (referencedShape && sharedTopologyOnShape && sideA != 0 && sideB != 0) {
-        // A seam on the referenced shape connects faces only when both faces
-        // lie on the same side of the complete shape. This keeps multi-face
-        // retained regions connected while separating opposite-side regions.
-        return sideA == sideB;
-    }
-    (void)faceA;
-    (void)faceB;
-    return false;
+    return sign;
 }
 
 } // namespace
@@ -195,6 +139,9 @@ std::vector<gp_Pnt> GetLineShapeIntersections(const TopoDS_Shape& shape,
     IntCurvesFace_ShapeIntersector intersector;
     intersector.Load(shape, tolerance);
     intersector.Perform(line, firstParameter, lastParameter);
+    if (!intersector.IsDone()) {
+        throw CTiglError("Line/shape intersection failed.");
+    }
 
     struct Hit
     {
@@ -256,24 +203,18 @@ gp_Pnt GetUniqueLineShapeIntersection(const TopoDS_Shape& shape,
 }
 
 std::vector<TopoDS_Face> SelectRetainedFlushFaces(const TopoDS_Shape& splitResult,
-                                                  const TopoDS_Face& referencePanel,
                                                   const gp_Pnt& adjacentBasePoint,
                                                   const TopoDS_Shape* referencedShape)
 {
-    std::vector<TopoDS_Face> panelFaces;
-    for (TopExp_Explorer explorer(splitResult, TopAbs_FACE); explorer.More(); explorer.Next()) {
-        const TopoDS_Face face = TopoDS::Face(explorer.Current());
-        if (IsPointInsideFace(referencePanel, GetCentralFacePoint(face))) {
-            panelFaces.push_back(face);
-        }
-    }
-    if (panelFaces.empty()) {
+    TopTools_IndexedMapOfShape panelFaces;
+    TopExp::MapShapes(splitResult, TopAbs_FACE, panelFaces);
+    if (panelFaces.IsEmpty()) {
         throw CTiglError("Flush trimming produced no face on the referenced wall panel.");
     }
 
-    std::vector<int> component(panelFaces.size());
-    for (size_t i = 0; i < component.size(); ++i) {
-        component[i] = static_cast<int>(i);
+    std::vector<int> component(panelFaces.Extent() + 1);
+    for (int i = 1; i <= panelFaces.Extent(); ++i) {
+        component[i] = i;
     }
     auto findComponent = [&](int index) {
         while (component[static_cast<size_t>(index)] != index) {
@@ -291,51 +232,52 @@ std::vector<TopoDS_Face> SelectRetainedFlushFaces(const TopoDS_Shape& splitResul
         }
     };
 
-    std::vector<TopTools_IndexedMapOfShape> faceEdges(panelFaces.size());
-    std::vector<TopTools_IndexedMapOfShape> faceVertices(panelFaces.size());
-    std::vector<int> faceSides(panelFaces.size(), 0);
-    for (size_t i = 0; i < panelFaces.size(); ++i) {
-        TopExp::MapShapes(panelFaces[i], TopAbs_EDGE, faceEdges[i]);
-        TopExp::MapShapes(panelFaces[i], TopAbs_VERTEX, faceVertices[i]);
-        if (referencedShape) {
-            faceSides[i] = GetFaceSideSign(panelFaces[i], *referencedShape);
-        }
+    TopTools_IndexedDataMapOfShapeListOfShape edgeFaces;
+    TopExp::MapShapesAndUniqueAncestors(splitResult, TopAbs_EDGE, TopAbs_FACE, edgeFaces);
+    BRepExtrema_DistShapeShape distance;
+    if (referencedShape) {
+        distance.LoadS2(*referencedShape);
     }
-    for (size_t i = 0; i < panelFaces.size(); ++i) {
-        for (size_t j = i + 1; j < panelFaces.size(); ++j) {
-            if (FacesConnectedByTopology(panelFaces[i], panelFaces[j],
-                                         faceEdges[i], faceEdges[j],
-                                         faceVertices[i], faceVertices[j],
-                                         referencedShape, faceSides[i], faceSides[j])) {
-                uniteComponents(static_cast<int>(i), static_cast<int>(j));
+    std::vector<int> faceSides(component.size(), 0);
+    for (int e = 1; e <= edgeFaces.Extent(); ++e) {
+        const auto& incident = edgeFaces(e);
+        const TopoDS_Edge& edge = TopoDS::Edge(edgeFaces.FindKey(e));
+        if (incident.Extent() < 2 || BRep_Tool::Degenerated(edge)) {
+            continue;
+        }
+        const bool onTool = referencedShape && EdgeLiesOnShape(edge, distance);
+        // At a tool contact, join the faces on each side separately. Ordinary
+        // shared edges need no surface projections to establish connectivity.
+        int firstOnSide[2] = {};
+        for (const TopoDS_Shape& face : incident) {
+            const int index = panelFaces.FindIndex(face);
+            int side = 0;
+            if (onTool) {
+                if (faceSides[index] == 0) {
+                    faceSides[index] = GetFaceSideSign(TopoDS::Face(face), *referencedShape);
+                }
+                if (faceSides[index] == 0) {
+                    throw CTiglError("Cannot determine the retained side at a shared flush edge.");
+                }
+                side = faceSides[index] > 0 ? 1 : 0;
+            }
+            if (firstOnSide[side] == 0) {
+                firstOnSide[side] = index;
+            }
+            else {
+                uniteComponents(firstOnSide[side], index);
             }
         }
     }
 
-    std::vector<int> regionRoots;
-    std::vector<bool> regionContainsPoint;
-    for (size_t i = 0; i < panelFaces.size(); ++i) {
-        const int root = findComponent(static_cast<int>(i));
-        size_t regionIndex = 0;
-        for (; regionIndex < regionRoots.size(); ++regionIndex) {
-            if (regionRoots[regionIndex] == root) {
-                break;
-            }
-        }
-        if (regionIndex == regionRoots.size()) {
-            regionRoots.push_back(root);
-            regionContainsPoint.push_back(false);
-        }
-        if (IsPointInsideFace(panelFaces[i], adjacentBasePoint)) {
-            regionContainsPoint[regionIndex] = true;
-        }
-    }
-
-    int selectedRoot = -1;
+    int selectedRoot = 0;
     int containingRegions = 0;
-    for (size_t i = 0; i < regionRoots.size(); ++i) {
-        if (regionContainsPoint[i]) {
-            selectedRoot = regionRoots[i];
+    std::vector<bool> regionContainsPoint(component.size());
+    for (int i = 1; i <= panelFaces.Extent(); ++i) {
+        const int root = findComponent(i);
+        if (!regionContainsPoint[root] && IsPointInsideFace(TopoDS::Face(panelFaces(i)), adjacentBasePoint)) {
+            regionContainsPoint[root] = true;
+            selectedRoot = root;
             ++containingRegions;
         }
     }
@@ -348,20 +290,12 @@ std::vector<TopoDS_Face> SelectRetainedFlushFaces(const TopoDS_Shape& splitResul
     }
 
     std::vector<TopoDS_Face> retainedFaces;
-    for (size_t i = 0; i < panelFaces.size(); ++i) {
-        if (findComponent(static_cast<int>(i)) == selectedRoot) {
-            retainedFaces.push_back(panelFaces[i]);
+    for (int i = 1; i <= panelFaces.Extent(); ++i) {
+        if (findComponent(i) == selectedRoot) {
+            retainedFaces.push_back(TopoDS::Face(panelFaces(i)));
         }
     }
     return retainedFaces;
-}
-
-void RequireFlushBoundaryForCutPlane(int boundaryType, const std::string& context)
-{
-    if (boundaryType == 0) {
-        throw CTiglError("Cannot rebuild cut plane for flushed wall segment \"" + context +
-                         "\": no flush boundary was found against the referenced wall position shape.");
-    }
 }
 
 } // namespace tigl

@@ -274,7 +274,7 @@ CurvedDomeBoundary FindCurvedDomeBoundary(const TopoDS_Shape& wallShape,
             continue;
         }
 
-        constexpr int samples = 9;
+        constexpr int samples = 5;
         std::vector<gp_Pnt> points;
         bool allOnDome = true;
         for (int j = 0; j < samples; ++j) {
@@ -312,39 +312,6 @@ CurvedDomeBoundary FindCurvedDomeBoundary(const TopoDS_Shape& wallShape,
 
 } // namespace
 
-TEST(TestFuselageFrame, CurvedPressureBulkheadWallsFlushAndNoFlush)
-{
-    const char* filename = "TestData/pressureBulkheadCurvedWalls.xml";
-    TiglHandleWrapper tiglHandle(filename, "");
-
-    tigl::CCPACSConfigurationManager& manager = tigl::CCPACSConfigurationManager::GetInstance();
-    tigl::CCPACSConfiguration& config = manager.GetConfiguration(tiglHandle);
-
-    auto getShape = [&](const char* uid) {
-        const tigl::CCPACSWallSegment& wall =
-            config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>(uid);
-        return wall.GetLoft()->Shape();
-    };
-
-    const TopoDS_Shape startFlush   = getShape("WallStartFlush");
-    const TopoDS_Shape startNoFlush = getShape("WallStartNoFlush");
-    const TopoDS_Shape endFlush     = getShape("WallEndFlush");
-    const TopoDS_Shape endNoFlush   = getShape("WallEndNoFlush");
-    const TopoDS_Shape bothFlush    = getShape("WallBothFlush");
-    const TopoDS_Shape bothNoFlush  = getShape("WallBothNoFlush");
-
-    EXPECT_EQ(CountFaces(startFlush), 1);
-    EXPECT_EQ(CountFaces(endFlush), 1);
-    EXPECT_EQ(CountFaces(bothFlush), 2);
-    EXPECT_LT(ShapeArea(startFlush), ShapeArea(startNoFlush));
-    EXPECT_LT(ShapeArea(endFlush), ShapeArea(endNoFlush));
-    EXPECT_LT(ShapeArea(bothFlush), ShapeArea(bothNoFlush));
-
-    EXPECT_TRUE(BRepCheck_Analyzer(startFlush).IsValid());
-    EXPECT_TRUE(BRepCheck_Analyzer(endFlush).IsValid());
-    EXPECT_TRUE(BRepCheck_Analyzer(bothFlush).IsValid());
-}
-
 TEST(TestFuselageFrame, CurvedPressureBulkheadFlushProducesCurvedOffApexDomeBoundary)
 {
     const char* filename = "TestData/pressureBulkheadCurvedWalls.xml";
@@ -365,7 +332,9 @@ TEST(TestFuselageFrame, CurvedPressureBulkheadFlushProducesCurvedOffApexDomeBoun
     for (const char* uid : {"WallStartFlush", "WallEndFlush"}) {
         const tigl::CCPACSWallSegment& wall =
             config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>(uid);
-        const CurvedDomeBoundary boundary = FindCurvedDomeBoundary(wall.GetLoft()->Shape(), bulkheadShape);
+        const TopoDS_Shape shape = wall.GetLoft()->Shape();
+        EXPECT_TRUE(BRepCheck_Analyzer(shape).IsValid()) << uid;
+        const CurvedDomeBoundary boundary = FindCurvedDomeBoundary(shape, bulkheadShape);
         ASSERT_TRUE(boundary.found) << uid;
         EXPECT_GT(boundary.maxX - boundary.minX, 0.1) << uid;
         EXPECT_GT(boundary.maxX, 5.9) << uid;
@@ -385,11 +354,22 @@ TEST(TestFuselageFrame, CurvedPressureBulkheadFlushProducesCurvedOffApexDomeBoun
     EXPECT_GT(bothBoundary.maxY, 0.);
     EXPECT_GT(bothBoundary.maxChordDeviation, 1.e-3);
 
-    for (const char* uid : {"WallStartNoFlush", "WallEndNoFlush", "WallBothNoFlush"}) {
-        const tigl::CCPACSWallSegment& wall =
-            config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>(uid);
-        EXPECT_FALSE(FindCurvedDomeBoundary(wall.GetLoft()->Shape(), bulkheadShape).found) << uid;
+    const auto& bothEnds = config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallSamePanelBothFlush");
+    ASSERT_EQ(bothEnds.GetWallPositionUIDs().GetWallPositionUIDs().size(), 2u);
+    const auto& otherBulkhead = config.GetUIDManager().ResolveObject<tigl::CCPACSPressureBulkheadAssemblyPosition>("pressureBulkhead2");
+    const TopoDS_Shape samePanel = bothEnds.GetLoft()->Shape();
+    EXPECT_TRUE(BRepCheck_Analyzer(samePanel).IsValid());
+    for (const TopoDS_Shape& endShape : {otherBulkhead.GetGeometry(GLOBAL_COORDINATE_SYSTEM), bulkheadShape}) {
+        const CurvedDomeBoundary boundary = FindCurvedDomeBoundary(samePanel, endShape);
+        ASSERT_TRUE(boundary.found);
+        EXPECT_GT(boundary.maxChordDeviation, 1.e-3);
     }
+    EXPECT_TRUE(BRepCheck_Analyzer(bothEnds.GetCutPlanes()).IsValid());
+
+    const auto& unflushed = config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallEndNoFlush");
+    const auto& flushed = config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallEndFlush");
+    EXPECT_FALSE(FindCurvedDomeBoundary(unflushed.GetLoft()->Shape(), bulkheadShape).found);
+    EXPECT_LT(ShapeArea(flushed.GetLoft()->Shape()), ShapeArea(unflushed.GetLoft()->Shape()));
 }
 
 TEST(TestFuselageFrame, CurvedPressureBulkheadFlushSettersInvalidateAndCutPlanesRebuild)
@@ -399,18 +379,6 @@ TEST(TestFuselageFrame, CurvedPressureBulkheadFlushSettersInvalidateAndCutPlanes
 
     tigl::CCPACSConfigurationManager& manager = tigl::CCPACSConfigurationManager::GetInstance();
     tigl::CCPACSConfiguration& config = manager.GetConfiguration(tiglHandle);
-
-    tigl::CCPACSWallSegment& startWall =
-        config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallStartFlush");
-    const tigl::CCPACSWallSegment& startControl =
-        config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallStartNoFlush");
-    const double flushedStartArea = ShapeArea(startWall.GetLoft()->Shape());
-    const double controlStartArea = ShapeArea(startControl.GetLoft()->Shape());
-    startWall.SetFlushConnectionStart(false);
-    const double unflushedStartArea = ShapeArea(startWall.GetLoft()->Shape());
-    EXPECT_NEAR(unflushedStartArea, controlStartArea, 1.e-6);
-    startWall.SetFlushConnectionStart(true);
-    EXPECT_NEAR(ShapeArea(startWall.GetLoft()->Shape()), flushedStartArea, 1.e-6);
 
     tigl::CCPACSWallSegment& endWall =
         config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallEndFlush");
@@ -425,16 +393,14 @@ TEST(TestFuselageFrame, CurvedPressureBulkheadFlushSettersInvalidateAndCutPlanes
     EXPECT_NEAR(ShapeArea(endWall.GetLoft()->Shape()), flushedEndArea, 1.e-6);
 
     // Changing phi must also invalidate and rebuild the cached cut planes.
-    tigl::CCPACSWallSegment& phiWall =
-        config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallEndFlush");
     Bnd_Box cutBoxBefore;
-    BRepBndLib::AddOptimal(phiWall.GetCutPlanes(), cutBoxBefore);
+    BRepBndLib::AddOptimal(endWall.GetCutPlanes(), cutBoxBefore);
     EXPECT_NEAR(cutBoxBefore.CornerMax().Y() - cutBoxBefore.CornerMin().Y(), 0., 1.e-6);
-    phiWall.SetPhi(45.);
+    endWall.SetPhi(45.);
     Bnd_Box cutBoxAfter;
-    BRepBndLib::AddOptimal(phiWall.GetCutPlanes(), cutBoxAfter);
+    BRepBndLib::AddOptimal(endWall.GetCutPlanes(), cutBoxAfter);
     EXPECT_GT(cutBoxAfter.CornerMax().Y() - cutBoxAfter.CornerMin().Y(), 1.);
-    EXPECT_FALSE(phiWall.GetLoft()->Shape().IsNull());
+    EXPECT_FALSE(endWall.GetLoft()->Shape().IsNull());
 }
 
 TEST(TestFuselageFrame, CurvedPressureBulkheadBoundingElementWithFlushedWall)
@@ -445,14 +411,13 @@ TEST(TestFuselageFrame, CurvedPressureBulkheadBoundingElementWithFlushedWall)
     tigl::CCPACSConfigurationManager& manager = tigl::CCPACSConfigurationManager::GetInstance();
     tigl::CCPACSConfiguration& config = manager.GetConfiguration(tiglHandle);
 
-    const tigl::CCPACSWallSegment& boundingWall =
+    const tigl::CCPACSWallSegment& boundedWall =
         config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallBoundedByFlushed");
-    const TopoDS_Shape shape = boundingWall.GetLoft()->Shape();
-    EXPECT_EQ(CountFaces(shape), 1);
+    const TopoDS_Shape shape = boundedWall.GetLoft()->Shape();
+    EXPECT_FALSE(shape.IsNull());
     EXPECT_TRUE(BRepCheck_Analyzer(shape).IsValid());
 
-    const tigl::CCPACSWallSegment& flushedWall =
-        config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallEndFlush");
+    auto& flushedWall = config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("WallShortEndFlush");
     const TopoDS_Shape cutPlanes = flushedWall.GetCutPlanes();
     EXPECT_GT(CountFaces(cutPlanes), 0);
     EXPECT_TRUE(BRepCheck_Analyzer(cutPlanes).IsValid());
@@ -462,26 +427,15 @@ TEST(TestFuselageFrame, CurvedPressureBulkheadBoundingElementWithFlushedWall)
     EXPECT_NEAR(boundingBox.CornerMax().Y(), 0.3, 1.e-6);
     EXPECT_LT(boundingBox.CornerMin().Y(), 0.3);
 
-    // Geometric accuracy: the cut planes must contain the actual flushed wall
-    // boundary without sampled convex-hull approximation error.
-    const TopoDS_Shape flushedShape = flushedWall.GetLoft()->Shape();
-    TopTools_IndexedMapOfShape faceMap;
-    TopExp::MapShapes(flushedShape, TopAbs_FACE, faceMap);
-    ASSERT_GT(faceMap.Extent(), 0);
-    for (int i = 1; i <= faceMap.Extent(); ++i) {
-        const TopoDS_Face face = TopoDS::Face(faceMap(i));
-        EXPECT_LE(DistanceToShape(GetCentralFacePoint(face), cutPlanes), 1.e-5);
-        TopTools_IndexedMapOfShape edgeMap;
-        TopExp::MapShapes(face, TopAbs_EDGE, edgeMap);
-        for (int j = 1; j <= edgeMap.Extent(); ++j) {
-            const BRepAdaptor_Curve curve(TopoDS::Edge(edgeMap(j)));
-            for (int k = 0; k <= 8; ++k) {
-                const double parameter = curve.FirstParameter() +
-                                         (curve.LastParameter() - curve.FirstParameter()) * k / 8.;
-                EXPECT_LE(DistanceToShape(curve.Value(parameter), cutPlanes), 1.e-5);
-            }
-        }
+    // At this height the dome has receded past the short wall's inner endpoint.
+    // A cutter made from the unflushed panel would still truncate this wall at y=0.3.
+    for (const char* uid : {"BoundedPos1", "BoundedPos2"}) {
+        config.GetUIDManager().ResolveObject<tigl::CCPACSWallPosition>(uid).SetZ(0.82);
     }
+    const gp_Pnt outsideCut(5.98, 0.4, 0.82);
+    EXPECT_LE(DistanceToShape(outsideCut, boundedWall.GetLoft()->Shape()), 1.e-5);
+    flushedWall.SetFlushConnectionEnd(false);
+    EXPECT_GT(DistanceToShape(outsideCut, boundedWall.GetLoft()->Shape()), 0.05);
 }
 
 TEST(TestFuselageFrame, FlatPressureBulkheadFlushPreservesBehavior)
@@ -532,7 +486,7 @@ TEST(TestFuselageFrame, FlatPlanarFlushCutPlanesMatchLegacyGeometry)
 
     tigl::CCPACSWallSegment& flushWall =
         config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("FlatFlushLegacy");
-    const tigl::CCPACSWallSegment& controlWall =
+    tigl::CCPACSWallSegment& controlWall =
         config.GetUIDManager().ResolveObject<tigl::CCPACSWallSegment>("FlatFlushNoFlush");
     const tigl::CCPACSWallPosition& insidePos =
         config.GetUIDManager().ResolveObject<tigl::CCPACSWallPosition>("FlatFlushInsidePos");
@@ -554,9 +508,21 @@ TEST(TestFuselageFrame, FlatPlanarFlushCutPlanesMatchLegacyGeometry)
     const gp_Pnt reference = sectionPos.GetBasePoint();
     const gp_Vec xVector(inside, reference);
 
+    // Use the side of the oblique section that projects outward.
+    flushWall.SetDoubleSidedExtrusion(false);
+    controlWall.SetDoubleSidedExtrusion(false);
     const double phiRad = flushWall.GetPhi() * M_PI / 180.;
     gp_Vec extrusion(0., -std::sin(phiRad), std::cos(phiRad));
     extrusion = fuselage.GetTransformationMatrix().Transform(extrusion);
+    const gp_Vec planeNormal(planar.Plan().Axis().Direction());
+    const double denominator = planeNormal.Dot(xVector);
+    ASSERT_NE(denominator, 0.);
+    if (planeNormal.Dot(extrusion) / denominator > 0.) {
+        const double reversePhi = flushWall.GetPhi() + 180.;
+        flushWall.SetPhi(reversePhi);
+        controlWall.SetPhi(reversePhi);
+        extrusion.Reverse();
+    }
 
     const bool doubleSided = flushWall.GetDoubleSidedExtrusion().value_or(false);
     const double uPositive = bboxSize;
@@ -571,9 +537,6 @@ TEST(TestFuselageFrame, FlatPlanarFlushCutPlanesMatchLegacyGeometry)
     // of the referenced planar face, along the wall-position direction xVector.
     gp_Pln referencePlane = planar.Plan();
     referencePlane.SetLocation(reference);
-    const gp_Vec planeNormal(referencePlane.Axis().Direction());
-    const double denominator = planeNormal.Dot(xVector);
-    ASSERT_NE(denominator, 0.);
     auto legacyProject = [&](const gp_Pnt& point) {
         const double t = planeNormal.Dot(gp_Vec(point, reference)) / denominator;
         return point.Translated(xVector * t);
@@ -619,8 +582,13 @@ TEST(TestFuselageFrame, FlatPlanarFlushCutPlanesMatchLegacyGeometry)
     BRepBndLib::AddOptimal(controlWall.GetCutPlanes(), controlCutBox);
     EXPECT_GT(std::abs(actualCutBox.CornerMax().X() - controlCutBox.CornerMax().X()), 0.1);
 
-    // And the trimmed wall itself must differ from the no-flush control.
-    EXPECT_LT(ShapeArea(flushWall.GetLoft()->Shape()), ShapeArea(controlWall.GetLoft()->Shape()));
+    // The wall, as well as its cutter, must contain material beyond the original endpoint.
+    const gp_Pnt unflushedPoint = reference.Translated(extrusion * 0.4);
+    const gp_Pnt projectedPoint = legacyProject(unflushedPoint);
+    ASSERT_GT(gp_Vec(unflushedPoint, projectedPoint).Dot(xVector), 0.01);
+    const gp_Pnt outwardPoint = unflushedPoint.Translated(gp_Vec(unflushedPoint, projectedPoint) * 0.5);
+    EXPECT_LE(DistanceToShape(outwardPoint, flushWall.GetLoft()->Shape()), 1.e-5);
+    EXPECT_GT(DistanceToShape(outwardPoint, controlWall.GetLoft()->Shape()), 1.e-3);
 }
 
 

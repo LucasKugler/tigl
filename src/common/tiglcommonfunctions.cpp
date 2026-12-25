@@ -1738,6 +1738,12 @@ TopoDS_Shape CutShapes(const TopoDS_Shape& shape1, const TopoDS_Shape& shape2)
 
 TopoDS_Shape SplitShape(const TopoDS_Shape& src, const TopoDS_Shape& tool)
 {
+    Handle(BRepTools_History) history;
+    return SplitShape(src, tool, history);
+}
+
+TopoDS_Shape SplitShape(const TopoDS_Shape& src, const TopoDS_Shape& tool, Handle(BRepTools_History)& history)
+{
     double fuzzyValue = Precision::Confusion();
     const int c_tries = 3;
 
@@ -1768,6 +1774,7 @@ TopoDS_Shape SplitShape(const TopoDS_Shape& src, const TopoDS_Shape& tool)
             LOG(ERROR) << "unable to split passed shapes: " << oss.str();
             throw tigl::CTiglError("unable to split passed shapes: " + oss.str());
         }
+        history = splitter.History();
         return splitter.Shape();
     }
 }

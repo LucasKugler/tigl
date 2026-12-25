@@ -28,7 +28,6 @@
 #include "ITiglWallUtils.h"
 #include "CTiglError.h"
 #include "Bnd_Box.hxx"
-#include "BRepBndLib.hxx"
 #include "gp_Lin.hxx"
 namespace tigl
 {
@@ -40,8 +39,6 @@ CCPACSWallPosition::CCPACSWallPosition(CCPACSWallPositions* parent, CTiglUIDMana
 
 void CCPACSWallPosition::CalcBasePointAndShape() const
 {
-    Bnd_Box boundingBox;
-    TopoDS_Shape parentShape;
     CTiglTransformation transformationMatrix;
 
     bool isFuselage = GetParent()->GetParent()->IsParent<CCPACSFuselageStructure>();
@@ -49,20 +46,15 @@ void CCPACSWallPosition::CalcBasePointAndShape() const
 
     if (isFuselage) {
         const CCPACSFuselage& fuselage = GetFuselage();
-        parentShape                    = fuselage.GetLoft()->Shape();
         transformationMatrix           = fuselage.GetTransformationMatrix();
     }
     else if (isVessel) {
         const CCPACSVessel& vessel = GetVessel();
-        parentShape            = vessel.GetLoft()->Shape();
         transformationMatrix   = vessel.GetTransformationMatrix();
     }
     else {
         throw CTiglError("Parent of CCPACSWallPosition is neither a fuselage nor a vessel.");
     }
-
-    BRepBndLib::Add(parentShape, boundingBox);
-    double bboxSize = sqrt(boundingBox.SquareExtent());
 
     // Calculate base point and optional shape
     gp_Pnt basePointTmp(0., GetY(), GetZ());
@@ -72,6 +64,8 @@ void CCPACSWallPosition::CalcBasePointAndShape() const
     basePointTmp = transformationMatrix.Transform(basePointTmp);
 
     if (!GetX_choice5()) {
+        const Bnd_Box& boundingBox = isFuselage ? GetFuselage().GetBoundingBox() : GetVessel().GetBoundingBox();
+        const double bboxSize = sqrt(boundingBox.SquareExtent());
         if (GetBulkheadUID_choice1()) {
             _shape = GetUIDManager().GetGeometricComponent(GetBulkheadUID_choice1().value()).GetLoft()->Shape();
         }

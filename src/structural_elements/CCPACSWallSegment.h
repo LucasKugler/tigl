@@ -53,6 +53,7 @@ public:
     }
 
     TIGL_EXPORT TopoDS_Compound GetCutPlanes() const;
+    TIGL_EXPORT PNamedShape GetLoft() const override;
 
     TIGL_EXPORT void SetPhi(const double& value) override;
     TIGL_EXPORT void SetDoubleSidedExtrusion(const boost::optional<bool>& value) override;

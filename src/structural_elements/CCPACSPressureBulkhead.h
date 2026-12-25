@@ -25,6 +25,10 @@ class CCPACSPressureBulkhead : public generated::CPACSPressureBulkhead
 public:
     TIGL_EXPORT CCPACSPressureBulkhead(CCPACSPressureBulkheads* parent, CTiglUIDManager* uidMgr);
 
+    // overriding setters for invalidation
+    TIGL_EXPORT void SetMaxFlectionDepth_choice2(const boost::optional<double>& value) override;
+    TIGL_EXPORT void SetBulkheadCalotteRadiusAtFrame_choice2(const boost::optional<double>& value) override;
+
     TIGL_EXPORT int GetReinforcementNumberVertical() const;
     TIGL_EXPORT int GetReinforcementNumberHorizontal() const;
 };

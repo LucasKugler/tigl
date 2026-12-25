@@ -42,6 +42,7 @@
 #include "CTiglMemoryPool.h"
 #include "CSharedPtr.h"
 #include "generated/CPACSProfiles.h"
+#include "generated/CPACSPressureBulkheads.h"
 #include "CCPACSEngines.h"
 #include "generated/CPACSSystemElements.h"
 #include "generated/CPACSDeckElements.h"
@@ -280,6 +281,7 @@ private:
     boost::optional<CCPACSAircraftModel>   aircraftModel;
     boost::optional<CCPACSRotorcraftModel> rotorcraftModel;
     boost::optional<CCPACSProfiles>        profiles;             /**< Wing airfoils, fuselage profiles, rotor airfoils, guide curve profiles */
+    boost::optional<CCPACSPressureBulkheads> pressureBulkheads;   /**< Pressure bulkhead definitions under vehicle node */
     boost::optional<CCPACSEngines>         engines;              /**< Engines under vehicle node */
     boost::optional<CCPACSSystemElements>  systemElements;       /**< System elements under vehicle node */
     boost::optional<CCPACSDeckElements>    deckElements;         /**< Deck elements under vehicle node */

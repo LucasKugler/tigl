@@ -34,6 +34,7 @@
 #include "CCPACSFrame.h"
 #include "CCPACSPressureBulkhead.h"
 #include "CCPACSFuselageStringerFramePosition.h"
+#include "CTiglCalotteSurfaceBuilder.h"
 #include "CTiglUIDManager.h"
 #include "tiglcommonfunctions.h"
 #include "CNamedShape.h"
@@ -99,6 +100,36 @@ TopoDS_Shape CCPACSPressureBulkheadAssemblyPosition::GetGeometry(TiglCoordinateS
 void CCPACSPressureBulkheadAssemblyPosition::BuildGeometry(TopoDS_Shape& cache) const
 {
     CCPACSFrame& frame = m_uidMgr->ResolveObject<CCPACSFrame>(m_frameUID);
+    const CCPACSPressureBulkhead& bulkhead =
+        m_uidMgr->ResolveObject<CCPACSPressureBulkhead>(m_pressureBulkheadElementUID);
+
+    // The meaning of bulkheadCalotteRadiusAtFrame is ambiguous for non-circular
+    // frames. Its value is intentionally not used yet, although the required
+    // node is validated below. The actual frame geometry and maxFlectionDepth
+    // define a radially mapped calotte instead.
+    const boost::optional<double>& radius = bulkhead.GetBulkheadCalotteRadiusAtFrame_choice2();
+    const boost::optional<double>& depth = bulkhead.GetMaxFlectionDepth_choice2();
+    if (radius || depth) {
+        if (!radius) {
+            throw CTiglError("Curved pressure bulkheads require bulkheadCalotteRadiusAtFrame");
+        }
+        if (!depth) {
+            throw CTiglError("Curved pressure bulkheads require maxFlectionDepth");
+        }
+        if (frame.GetFramePositions().size() != 1) {
+            throw CTiglError("Curved pressure bulkheads require exactly one planar frame position");
+        }
+
+        TopTools_IndexedMapOfShape wireMap;
+        TopExp::MapShapes(frame.GetGeometry(true, FUSELAGE_COORDINATE_SYSTEM), TopAbs_WIRE, wireMap);
+        if (wireMap.Extent() != 1) {
+            throw CTiglError("1D frame geometry should have exactly one wire");
+        }
+
+        const gp_Pln framePlane(frame.GetFramePositions()[0]->GetRefPoint(), gp_Dir(1, 0, 0));
+        cache = CTiglCalotteSurfaceBuilder(TopoDS::Wire(wireMap(1)), framePlane, *depth).Build();
+        return;
+    }
 
     if (frame.GetFramePositions().size() == 1) {
         TopTools_IndexedMapOfShape wireMap;

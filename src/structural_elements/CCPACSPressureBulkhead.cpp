@@ -24,6 +24,18 @@ CCPACSPressureBulkhead::CCPACSPressureBulkhead(CCPACSPressureBulkheads* parent, 
 {
 }
 
+void CCPACSPressureBulkhead::SetMaxFlectionDepth_choice2(const boost::optional<double>& value)
+{
+    generated::CPACSPressureBulkhead::SetMaxFlectionDepth_choice2(value);
+    Invalidate();
+}
+
+void CCPACSPressureBulkhead::SetBulkheadCalotteRadiusAtFrame_choice2(const boost::optional<double>& value)
+{
+    generated::CPACSPressureBulkhead::SetBulkheadCalotteRadiusAtFrame_choice2(value);
+    Invalidate();
+}
+
 int CCPACSPressureBulkhead::GetReinforcementNumberVertical() const
 {
     return m_reinforcementNumberVertical_choice1.value_or(0);

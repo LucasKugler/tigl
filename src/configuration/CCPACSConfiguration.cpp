@@ -80,6 +80,7 @@ void CCPACSConfiguration::Invalidate()
 namespace {
     const std::string headerXPath   = "/cpacs/header";
     const std::string profilesXPath = "/cpacs/vehicles/profiles";
+    const std::string pressureBulkheadsXPath = "/cpacs/vehicles/structuralElements/pressureBulkheads";
     const std::string farFieldXPath = "/cpacs/toolspecific/cFD/farField";
     const std::string enginesXPath = "/cpacs/vehicles/engines";
     const std::string systemElementsXPath = "/cpacs/vehicles/systemElements";
@@ -101,6 +102,10 @@ void CCPACSConfiguration::ReadCPACS(const std::string& configurationUID)
         profiles = boost::in_place(nullptr, &uidManager);
         // read wing airfoils, fuselage profiles, rotor airfoils and guide curve profiles
         profiles->ReadCPACS(tixiDocumentHandle, profilesXPath);
+    }
+    if (tixi::TixiCheckElement(tixiDocumentHandle, pressureBulkheadsXPath)) {
+        pressureBulkheads = boost::in_place(nullptr, &uidManager);
+        pressureBulkheads->ReadCPACS(tixiDocumentHandle, pressureBulkheadsXPath);
     }
     if (tixi::TixiCheckElement(tixiDocumentHandle, enginesXPath)) {
         engines = boost::in_place(nullptr, &uidManager);
@@ -183,6 +188,10 @@ void CCPACSConfiguration::WriteCPACS(const std::string& configurationUID)
     if (profiles) {
         tixi::TixiCreateElementsIfNotExists(tixiDocumentHandle, profilesXPath);
         profiles->WriteCPACS(tixiDocumentHandle, profilesXPath);
+    }
+    if (pressureBulkheads) {
+        tixi::TixiCreateElementsIfNotExists(tixiDocumentHandle, pressureBulkheadsXPath);
+        pressureBulkheads->WriteCPACS(tixiDocumentHandle, pressureBulkheadsXPath);
     }
 }
 

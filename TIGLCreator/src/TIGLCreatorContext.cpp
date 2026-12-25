@@ -31,6 +31,7 @@
 #include "TIGLCreatorInternal.h"
 #include "TIGLCreatorSettings.h"
 #include "TIGLCreatorUndoCommands.h"
+#include "ReferenceImageOwner.h"
 #include "tiglcommonfunctions.h"
 #include "CNamedShape.h"
 #include "PNamedShape.h"
@@ -328,6 +329,9 @@ void TIGLCreatorContext::deleteAllObjects()
     myContext->ObjectsInside( aList );
     AIS_ListIteratorOfListOfInteractive aListIterator;
     for ( aListIterator.Initialize( aList ); aListIterator.More(); aListIterator.Next() ) {
+        if (isReferenceImageObject(aListIterator.Value())) {
+            continue;
+        }
         myContext->Remove( aListIterator.Value(), Standard_False);
     }
     myContext->UpdateCurrentViewer();
@@ -341,6 +345,20 @@ void TIGLCreatorContext::deleteAllObjects()
     // manager (#1432).
     myShapeManager.removeAllObjects();
 }
+
+void TIGLCreatorContext::eraseAllModelObjects()
+{
+    AIS_ListOfInteractive objects;
+    myContext->DisplayedObjects(objects);
+    AIS_ListIteratorOfListOfInteractive iterator;
+    for (iterator.Initialize(objects); iterator.More(); iterator.Next()) {
+        if (!isReferenceImageObject(iterator.Value())) {
+            myContext->Erase(iterator.Value(), Standard_False);
+        }
+    }
+    myContext->UpdateCurrentViewer();
+}
+
 /*! 
 \brief    Sets the privileged plane to the XY Axis.  
 */
@@ -461,7 +479,7 @@ void TIGLCreatorContext::gridCirc ( void )
 void TIGLCreatorContext::wireFrame(bool wireframe) 
 {
     if (!myContext.IsNull()) {
-        myContext->SetDisplayMode(wireframe ? AIS_WireFrame : AIS_Shaded, true);
+        setModelDisplayMode(myContext, wireframe ? AIS_WireFrame : AIS_Shaded, true);
     }
 }
 
@@ -474,6 +492,9 @@ void TIGLCreatorContext::selectAll()
         myContext->DisplayedObjects( aList );
         AIS_ListIteratorOfListOfInteractive aListIterator;
         for ( aListIterator.Initialize( aList ); aListIterator.More(); aListIterator.Next() ) {
+            if (isReferenceImageObject(aListIterator.Value())) {
+                continue;
+            }
             // Spotlight cone symbols are visual aids managed by the light source manager
             // and must not be selectable (AddOrRemoveSelected bypasses Deactivate)
             if (!Handle(AIS_LightSource)::DownCast(aListIterator.Value()).IsNull()) {
@@ -668,6 +689,9 @@ bool TIGLCreatorContext::hasSelectedShapes() const
 
     bool hasSelectedShapes = false;
     for (myContext->InitSelected(); myContext->MoreSelected (); myContext->NextSelected ()) {
+        if (isReferenceImageObject(myContext->SelectedInteractive())) {
+            continue;
+        }
         if (myContext->IsDisplayed(myContext->SelectedInteractive())) {
             hasSelectedShapes = true;
         }
@@ -694,7 +718,9 @@ std::vector<Handle(AIS_InteractiveObject)> TIGLCreatorContext::selected()
     std::vector<Handle(AIS_InteractiveObject)> objects;
     if (!myContext.IsNull()) {
         for (myContext->InitSelected(); myContext->MoreSelected(); myContext->NextSelected()) {
-            objects.push_back(myContext->SelectedInteractive());
+            if (!isReferenceImageObject(myContext->SelectedInteractive())) {
+                objects.push_back(myContext->SelectedInteractive());
+            }
         }
     }
     return objects;
@@ -706,6 +732,9 @@ void TIGLCreatorContext::eraseSelected()
         std::vector<Handle(AIS_InteractiveObject)> objects;
         for (myContext->InitSelected(); myContext->MoreSelected(); myContext->NextSelected()) {
             Handle(AIS_InteractiveObject) object = myContext->SelectedInteractive();
+            if (isReferenceImageObject(object)) {
+                continue;
+            }
             // Spotlight cone symbols are visual aids managed by the light source manager
             // and must not be deletable from the 3D viewer
             if (!Handle(AIS_LightSource)::DownCast(object).IsNull()) {
@@ -731,7 +760,9 @@ void TIGLCreatorContext::setTransparency(int tr)
 
     if (!myContext.IsNull()) {
         for (myContext->InitSelected(); myContext->MoreSelected(); myContext->NextSelected()) {
-            myContext->SetTransparency(myContext->SelectedInteractive(), transparency, Standard_True);
+            if (!isReferenceImageObject(myContext->SelectedInteractive())) {
+                myContext->SetTransparency(myContext->SelectedInteractive(), transparency, Standard_True);
+            }
         }
     }
     Q_EMIT displayAttributesChanged();
@@ -741,7 +772,9 @@ void TIGLCreatorContext::setObjectsWireframe()
 {
     if (!myContext.IsNull()) {
         for (myContext->InitSelected(); myContext->MoreSelected(); myContext->NextSelected()) {
-            myContext->SetDisplayMode(myContext->SelectedInteractive(), 0, true);
+            if (!isReferenceImageObject(myContext->SelectedInteractive())) {
+                myContext->SetDisplayMode(myContext->SelectedInteractive(), 0, true);
+            }
         }
     }
     Q_EMIT displayAttributesChanged();
@@ -751,7 +784,9 @@ void TIGLCreatorContext::setObjectsShading()
 {
     if (!myContext.IsNull()) {
         for (myContext->InitSelected(); myContext->MoreSelected(); myContext->NextSelected()) {
-            myContext->SetDisplayMode(myContext->SelectedInteractive(), 1, true);
+            if (!isReferenceImageObject(myContext->SelectedInteractive())) {
+                myContext->SetDisplayMode(myContext->SelectedInteractive(), 1, true);
+            }
         }
     }
     Q_EMIT displayAttributesChanged();
@@ -761,7 +796,9 @@ void TIGLCreatorContext::setObjectsMaterial(Graphic3d_NameOfMaterial material)
 {
     if (!myContext.IsNull()) {
         for (myContext->InitSelected(); myContext->MoreSelected(); myContext->NextSelected()) {
-             myContext->SetMaterial (myContext->SelectedInteractive(),  material, true);
+            if (!isReferenceImageObject(myContext->SelectedInteractive())) {
+                myContext->SetMaterial(myContext->SelectedInteractive(), material, true);
+            }
         }
     }
     Q_EMIT displayAttributesChanged();
@@ -773,6 +810,9 @@ void TIGLCreatorContext::setObjectsTexture(const QString &filename)
         QApplication::setOverrideCursor( Qt::WaitCursor );
         QApplication::processEvents();
         for (myContext->InitSelected(); myContext->MoreSelected(); myContext->NextSelected()) {
+             if (isReferenceImageObject(myContext->SelectedInteractive())) {
+                 continue;
+             }
              Handle(AIS_TexturedShape) shape = Handle(AIS_TexturedShape)::DownCast(myContext->SelectedInteractive());
              if (!shape.IsNull()) {
                  shape->SetTextureFileName(filename.toStdString().c_str());

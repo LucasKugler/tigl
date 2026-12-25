@@ -48,6 +48,8 @@
 #include "TIGLCreatorLogHistory.h"
 #include "TIGLCreatorLogRedirection.h"
 #include "TIGLCreatorLightSourceManager.h"
+#include "ReferenceImageManager.h"
+#include "ReferenceImageDock.h"
 #include "TIGLCreatorOthersWidget.h"
 #include "CTiglLogSplitter.h"
 #include "TIGLCreatorLoggerHTMLDecorator.h"
@@ -70,6 +72,22 @@ namespace
 {
     QString makeLink(const QString& linkText, const QString& address) {
         return QString("<a style='color: #8eceff;' href='%1'>%2</a>").arg(address).arg(linkText);
+    }
+
+    bool isModelDropFile(const QString& fileName)
+    {
+        const QString suffix = QFileInfo(fileName).suffix().toLower();
+        return suffix == QStringLiteral("xml") || suffix == QStringLiteral("brep") ||
+               suffix == QStringLiteral("stp") || suffix == QStringLiteral("igs") ||
+               suffix == QStringLiteral("mesh");
+    }
+
+    bool isReferenceImageDropFile(const QString& fileName)
+    {
+        const QString suffix = QFileInfo(fileName).suffix().toLower();
+        return suffix == QStringLiteral("png") || suffix == QStringLiteral("jpg") ||
+               suffix == QStringLiteral("jpeg") || suffix == QStringLiteral("bmp") ||
+               suffix == QStringLiteral("gif");
     }
 }
 
@@ -145,6 +163,14 @@ TIGLCreatorWindow::TIGLCreatorWindow()
     othersWidget->setLightSourceManager(lightSourceManager);
     myOCC->setLightSourceManager(lightSourceManager);
 
+    referenceImageManager = new ReferenceImageManager(myOCC, myScene, undoStack, this);
+    myOCC->setReferenceImageManager(referenceImageManager);
+    referenceImageDock = new ReferenceImageDock(referenceImageManager, this);
+    addDockWidget(Qt::RightDockWidgetArea, referenceImageDock);
+    QAction* showReferenceImagesAction = referenceImageDock->toggleViewAction();
+    showReferenceImagesAction->setShortcut(QKeySequence(tr("Alt+B")));
+    viewDisplayMenu->addAction(showReferenceImagesAction);
+
     //redirect everything to TIGL console, let error messages be printed in red
     stdoutStream = new QDebugStream(std::cout);
     errorStream  = new QDebugStream(std::cerr);
@@ -214,11 +240,9 @@ void TIGLCreatorWindow::dragEnterEvent(QDragEnterEvent * ev)
 {
     QList<QUrl> urls = ev->mimeData()->urls();
     foreach (QUrl url, urls) {
-        if (!url.toLocalFile().isEmpty()) {
-            QString suffix = QFileInfo(url.toLocalFile()).suffix();
-            if (suffix == "xml" || suffix == "brep" || suffix == "stp" || suffix == "igs" || suffix == "mesh") {
-                ev->accept();
-            }
+        const QString fileName = url.toLocalFile();
+        if (!fileName.isEmpty() && (isModelDropFile(fileName) || isReferenceImageDropFile(fileName))) {
+            ev->accept();
         }
     }
 }
@@ -226,15 +250,27 @@ void TIGLCreatorWindow::dragEnterEvent(QDragEnterEvent * ev)
 void TIGLCreatorWindow::dropEvent(QDropEvent *ev)
 {
     QList<QUrl> urls = ev->mimeData()->urls();
+    bool imageDropped = false;
     foreach (QUrl url, urls) {
-        if (!url.toLocalFile().isEmpty()) {
-            QString suffix = QFileInfo(url.toLocalFile()).suffix();
-            if (suffix == "xml" || suffix == "brep" || suffix == "stp" || suffix == "igs" || suffix == "mesh") {
-                ev->accept();
-                // load file
-                openFile(url.toLocalFile());
+        const QString fileName = url.toLocalFile();
+        if (fileName.isEmpty()) {
+            continue;
+        }
+        if (isModelDropFile(fileName)) {
+            ev->accept();
+            // load file
+            openFile(fileName);
+        }
+        else if (isReferenceImageDropFile(fileName)) {
+            ev->accept();
+            if (referenceImageManager && referenceImageManager->addImage(fileName) != 0) {
+                imageDropped = true;
             }
         }
+    }
+    if (imageDropped && referenceImageDock) {
+        referenceImageDock->show();
+        referenceImageDock->raise();
     }
 }
 
@@ -926,13 +962,15 @@ void TIGLCreatorWindow::setBackgroundImage()
     fileName = QFileDialog::getOpenFileName (    this,
                                                   tr("Open Background Image"),
                                                 myLastFolder,
-                                                tr( "Images (*.jpg *.png *.gif *.bmp);;" ) );
+                                                tr( "Images (*.jpg *.jpeg *.png *.gif *.bmp);;" ) );
     if (!fileName.isEmpty()) {
         fileInfo.setFile(fileName);
         fileType = fileInfo.suffix();
 
-        if (fileType.toLower() == tr("bmp") || fileType.toLower() == tr("gif") || fileType.toLower() == tr("jpg") || fileType.toLower() == tr("png")) {
+        if (fileType.toLower() == tr("bmp") || fileType.toLower() == tr("gif") || fileType.toLower() == tr("jpg") || fileType.toLower() == tr("jpeg") || fileType.toLower() == tr("png")) {
             myOCC->setBGImage(fileName);
+            referenceImageDock->show();
+            referenceImageDock->raise();
         }
         else {
             displayErrorMessage(tr("Invalid image format!"),tr("TIGL Error"));

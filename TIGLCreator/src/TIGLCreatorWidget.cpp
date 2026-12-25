@@ -92,7 +92,7 @@ namespace
 {
 // A standard mouse wheel notch is 120 angle-delta units. Pixel-only trackpad
 // events use the same scale, so small deltas produce correspondingly small zooms.
-constexpr double ZoomStep = 1.05;
+constexpr double ZoomStep = 1.10;
 constexpr double WheelDeltaPerStep = 120.0;
 constexpr int ZoomAnimationDurationMs = 140;
 }

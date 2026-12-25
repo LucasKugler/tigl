@@ -34,7 +34,7 @@
 
 namespace
 {
-constexpr double ZoomStep = 1.05;
+constexpr double ZoomStep = 1.10;
 
 void require(bool condition, const char* message)
 {
@@ -77,7 +77,7 @@ void runZoomChecks(TIGLCreatorWidget* viewer)
 {
     require(viewer && !viewer->getView().IsNull(), "3D view unavailable");
 
-    // A normal notch is smaller than the old 10% jump and is interpolated
+    // A normal notch retains the original 10% sensitivity and is interpolated
     // instead of being applied as one immediate scale change.
     viewer->zoom(2.0);
     sendWheel(viewer, QPoint(0, 120));

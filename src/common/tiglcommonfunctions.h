@@ -351,8 +351,11 @@ TIGL_EXPORT TopoDS_Shape CutShapes(const TopoDS_Shape& shape1, const TopoDS_Shap
 // Helper for splitting a shape by another shape
 TIGL_EXPORT TopoDS_Shape SplitShape(const TopoDS_Shape& src, const TopoDS_Shape& tool);
 
+// Internal helper; do not expose OCCT history objects through SWIG.
+#ifndef SWIG
 class BRepTools_History;
 TopoDS_Shape SplitShape(const TopoDS_Shape& src, const TopoDS_Shape& tool, Handle(BRepTools_History)& history);
+#endif
 
 // Method for finding all directly and indirectly connected edges
 // The method loops over the passed edgeList and checks for each element if it

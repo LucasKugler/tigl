@@ -47,7 +47,10 @@ void CCPACSControlSurfaces::GetControlSurfaceCutOutShapes(ListPNamedShape& cutou
         for (size_t ted_index = 0; ted_index < GetTrailingEdgeDevices()->GetTrailingEdgeDevices().size(); ted_index++) {
             CCPACSTrailingEdgeDevice& TrailingEdgeDevice = *GetTrailingEdgeDevices()->GetTrailingEdgeDevices().at(ted_index);
 
-            cutoutShapes.push_back(TrailingEdgeDevice.GetCutOutShape());
+            // Nested devices cut their parent device, not the clean wing.
+            if (!TrailingEdgeDevice.GetParentDevice()) {
+                cutoutShapes.push_back(TrailingEdgeDevice.GetCutOutShape());
+            }
 
             // trigger build of the flap
             TrailingEdgeDevice.GetLoft();

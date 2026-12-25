@@ -24,6 +24,7 @@
 #include "Cache.h"
 #include "tigl.h"
 #include <string>
+#include <vector>
 
 namespace tigl
 {
@@ -34,6 +35,7 @@ public:
     TIGL_EXPORT CCPACSTrailingEdgeDevice(CCPACSTrailingEdgeDevices* parent, CTiglUIDManager* uidMgr);
 
     TIGL_EXPORT void ReadCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath) override;
+    TIGL_EXPORT void SetParentUID(const std::string& value) override;
 
     TIGL_EXPORT std::string GetShortName() const;
 
@@ -53,8 +55,23 @@ public:
      */
     TIGL_EXPORT gp_Pnt GetOuterHingePoint() const;
 
-    // Returns the flap transformation based on the current control parameter
+    /**
+     * @brief Returns the cumulative flap transformation, including all parent devices.
+     *
+     * The device's own deflection is applied first, followed by the deflections
+     * of its ancestors.
+     */
     TIGL_EXPORT gp_Trsf GetFlapTransform() const;
+
+    // Returns the logical parent TED, or nullptr for a root device attached through XML containment.
+    // Nested devices must currently belong to the same component segment.
+    TIGL_EXPORT const CCPACSTrailingEdgeDevice* GetParentDevice() const;
+
+    // Throws CTiglError if the parent hierarchy contains a cycle or an invalid parent.
+    TIGL_EXPORT void ValidateHierarchy() const;
+
+    // Returns the direct child TEDs of this device.
+    TIGL_EXPORT std::vector<const CCPACSTrailingEdgeDevice*> GetChildDevices() const;
 
     TIGL_EXPORT double GetMinControlParameter() const;
     TIGL_EXPORT double GetMaxControlParameter() const;
@@ -65,6 +82,7 @@ public:
 
     TIGL_EXPORT PNamedShape GetCutOutShape(void) const;
     TIGL_EXPORT PNamedShape GetFlapShape() const;
+    TIGL_EXPORT PNamedShape GetLoft() const override;
     TIGL_EXPORT PNamedShape GetTransformedFlapShape() const;
     TIGL_EXPORT gp_Vec GetNormalOfControlSurfaceDevice() const;
 
@@ -90,6 +108,11 @@ private:
     double m_currentControlParam;
 
     PNamedShape BuildLoft() const override;
+    gp_Trsf GetOwnFlapTransform() const;
+    gp_Trsf GetFlapTransformRecursive() const;
+    void ValidateHierarchy(std::vector<const CCPACSTrailingEdgeDevice*>& ancestry) const;
+    void ClearGeometryCache() const;
+    void InvalidateHierarchy();
     void ComputeHingePoints(HingePoints&) const;
     void ComputeCutoutShape(PNamedShape&) const;
     void ComputeFlapShape(PNamedShape&) const;

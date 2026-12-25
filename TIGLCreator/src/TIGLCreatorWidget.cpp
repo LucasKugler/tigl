@@ -25,17 +25,21 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <limits>
 
 #include <QApplication>
 #include <QBitmap>
+#include <QEasingCurve>
 #include <QPainter>
 #include <QInputEvent>
+#include <QVariantAnimation>
 #include <QColorDialog>
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QFileDialog>
 #include <QAction>
 #include <QMenu>
+#include <QSignalBlocker>
 
 #include "TIGLCreatorInternal.h"
 #include "TIGLQAspectWindow.h"
@@ -82,8 +86,14 @@
 #include "Graphic3d_AspectFillArea3d.hxx"
 #endif
 
-// 10% zoom per wheel or key event
-#define TIGLCREATOR_ZOOM_STEP 1.10
+namespace
+{
+// A standard mouse wheel notch is 120 angle-delta units. Pixel-only trackpad
+// events use the same scale, so small deltas produce correspondingly small zooms.
+constexpr double ZoomStep = 1.05;
+constexpr double WheelDeltaPerStep = 120.0;
+constexpr int ZoomAnimationDurationMs = 140;
+}
 
 TIGLCreatorWidget::TIGLCreatorWidget(QWidget * parent)
     : QWidget(parent),
@@ -144,6 +154,18 @@ void TIGLCreatorWidget::initialize()
     // This next attribute seems to be the secret of allowing OCC on Win32
     // to "own" the window, even though its only supposed to work on X11.
     setAttribute( Qt::WA_PaintOnScreen );
+
+    // Interpolate the logarithm of the scale so that zooming in and out feels
+    // uniform instead of taking increasingly large steps as the scale grows.
+    myZoomAnimation = new QVariantAnimation(this);
+    myZoomAnimation->setDuration(ZoomAnimationDurationMs);
+    myZoomAnimation->setEasingCurve(QEasingCurve::OutCubic);
+    connect(myZoomAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+        if (!myView.IsNull()) {
+            myView->SetScale(std::exp(value.toDouble()));
+            viewPrecision(true);
+        }
+    });
 
     // Here's a modified pick point cursor from AutoQ3D
     QBitmap curb1( 48, 48 );
@@ -281,6 +303,7 @@ void TIGLCreatorWidget::resizeEvent ( QResizeEvent * /* e */ )
 
 void TIGLCreatorWidget::mousePressEvent( QMouseEvent* e )
 {
+    stopZoomAnimation();
     myButtonFlags = e->button();
 
     // Cache the keyboard flags for the whole gesture
@@ -364,19 +387,21 @@ void TIGLCreatorWidget::leaveEvent ( QEvent* /* e */ )
 
 void TIGLCreatorWidget::wheelEvent ( QWheelEvent* e )
 {
-    if ( !myView.IsNull() ) {
-        Standard_Real currentScale = myView->Scale();
-        if (e->angleDelta().y() > 0) {
-            currentScale *= TIGLCREATOR_ZOOM_STEP; // +10%
-        }
-        else {
-            currentScale /= TIGLCREATOR_ZOOM_STEP; // -10%
-        }
-        myView->SetScale( currentScale );
-    }
-    else {
+    if (myView.IsNull()) {
         e->ignore();
+        return;
     }
+
+    // Prefer angle deltas when both are provided; using both would apply the
+    // same trackpad movement twice. Pixel deltas keep pixel-only devices smooth.
+    const int delta = e->angleDelta().y() != 0 ? e->angleDelta().y() : e->pixelDelta().y();
+    if (delta == 0) {
+        e->ignore();
+        return;
+    }
+
+    zoomBy(delta / WheelDeltaPerStep);
+    e->accept();
 }
 
 void TIGLCreatorWidget::keyPressEvent(QKeyEvent* e)
@@ -419,6 +444,7 @@ void TIGLCreatorWidget::redraw( bool isPainting )
 
 void TIGLCreatorWidget::fitExtents()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->FitAll();
         viewPrecision( true );
@@ -429,6 +455,7 @@ void TIGLCreatorWidget::fitExtents()
 
 void TIGLCreatorWidget::fitAll()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->ZFitAll();
         myView->FitAll();
@@ -452,20 +479,61 @@ void TIGLCreatorWidget::zoom()
 
 void TIGLCreatorWidget::zoomIn()
 {
-    if ( !myView.IsNull() ){
-       myView->SetScale( myView->Scale() * TIGLCREATOR_ZOOM_STEP);
-    }
+    zoomBy(1.0);
 }
 
 void TIGLCreatorWidget::zoomOut()
 {
-    if ( !myView.IsNull() ) {
-       myView->SetScale( myView->Scale() / TIGLCREATOR_ZOOM_STEP);
+    zoomBy(-1.0);
+}
+
+void TIGLCreatorWidget::zoomBy(double steps)
+{
+    if (myView.IsNull() || steps == 0.0) {
+        return;
+    }
+
+    const double currentScale = myView->Scale();
+    if (!(currentScale > 0.0) || !std::isfinite(currentScale)) {
+        return;
+    }
+
+    // Base a new event on the previous target while an animation is running.
+    // Otherwise rapid events would repeatedly start from the intermediate scale
+    // and discard part of the user's zoom movement.
+    const double baseLogScale = myZoomAnimation->state() == QAbstractAnimation::Stopped
+                                    ? std::log(currentScale)
+                                    : myZoomTargetLogScale;
+    const double requestedLogScale = baseLogScale + steps * std::log(ZoomStep);
+    if (!std::isfinite(requestedLogScale)) {
+        return;
+    }
+
+    const double minimumLogScale = std::log(std::numeric_limits<Standard_Real>::min());
+    const double maximumLogScale = std::log(std::numeric_limits<Standard_Real>::max());
+    myZoomTargetLogScale = std::max(minimumLogScale, std::min(maximumLogScale, requestedLogScale));
+
+    // Changing the start/end values re-evaluates the animation at its old
+    // currentTime and emits valueChanged. Those synthetic values make the view
+    // jump towards the target before start() resets it to the current scale.
+    // Only actual playback, not reconfiguration, may update the view.
+    const QSignalBlocker animationBlocker(myZoomAnimation);
+    myZoomAnimation->stop();
+    myZoomAnimation->setStartValue(std::log(currentScale));
+    myZoomAnimation->setEndValue(myZoomTargetLogScale);
+    myZoomAnimation->start();
+}
+
+void TIGLCreatorWidget::stopZoomAnimation()
+{
+    if (myZoomAnimation) {
+        myZoomAnimation->stop();
     }
 }
 
 void TIGLCreatorWidget::zoom(double scale)
 {
+    stopZoomAnimation();
     if ( !myView.IsNull() ) {
        myView->SetScale( scale);
     }
@@ -507,6 +575,7 @@ void TIGLCreatorWidget::globalPan()
 
 void TIGLCreatorWidget::viewGrid()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetFront();
     }
@@ -516,6 +585,7 @@ void TIGLCreatorWidget::viewGrid()
 
 void TIGLCreatorWidget::viewFront()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Xneg );
     }
@@ -524,6 +594,7 @@ void TIGLCreatorWidget::viewFront()
 
 void TIGLCreatorWidget::viewBack()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Xpos );
     }
@@ -533,6 +604,7 @@ void TIGLCreatorWidget::viewBack()
 
 void TIGLCreatorWidget::viewTop()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Zpos );
     }
@@ -542,6 +614,7 @@ void TIGLCreatorWidget::viewTop()
 
 void TIGLCreatorWidget::viewBottom()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Zneg );
     }
@@ -550,6 +623,7 @@ void TIGLCreatorWidget::viewBottom()
 
 void TIGLCreatorWidget::viewLeft()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Yneg );
     }
@@ -558,6 +632,7 @@ void TIGLCreatorWidget::viewLeft()
 
 void TIGLCreatorWidget::viewRight()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_Ypos );
     }
@@ -567,6 +642,7 @@ void TIGLCreatorWidget::viewRight()
 
 void TIGLCreatorWidget::viewAxo()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_XnegYnegZpos );
     }
@@ -575,6 +651,7 @@ void TIGLCreatorWidget::viewAxo()
 
 void TIGLCreatorWidget::viewTopFront()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetProj( V3d_YnegZpos );
     }
@@ -583,6 +660,7 @@ void TIGLCreatorWidget::viewTopFront()
 
 void TIGLCreatorWidget::viewReset()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->Reset();
     }
@@ -590,6 +668,7 @@ void TIGLCreatorWidget::viewReset()
 
 void TIGLCreatorWidget::setLookAtPosition(double x, double y, double z)
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetAt(x, y, z);
     }
@@ -597,6 +676,7 @@ void TIGLCreatorWidget::setLookAtPosition(double x, double y, double z)
 
 void TIGLCreatorWidget::setCameraPosition(double x, double y, double z)
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetEye(x, y, z);
     }
@@ -604,6 +684,7 @@ void TIGLCreatorWidget::setCameraPosition(double x, double y, double z)
 
 void TIGLCreatorWidget::setCameraPosition(double elevationAngleDegree, double azimuthAngleDegree)
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
 
         double elevationAngle = elevationAngleDegree / 180. * M_PI;
@@ -630,6 +711,7 @@ void TIGLCreatorWidget::setCameraPosition(double elevationAngleDegree, double az
 
 void TIGLCreatorWidget::setCameraUpVector(double x, double y, double z)
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetUp(x, y, z);
     }
@@ -704,6 +786,7 @@ void TIGLCreatorWidget::updateSceneBackground()
 
 void TIGLCreatorWidget::setReset ()
 {
+    stopZoomAnimation();
     if (!myView.IsNull()) {
         myView->SetViewOrientationDefault() ;
         viewPrecision( true );
@@ -1131,6 +1214,7 @@ AIS_StatusOfPick TIGLCreatorWidget::inputEvent( bool multi )
 
 void TIGLCreatorWidget::setMode( const CurrentAction3d mode )
 {
+    stopZoomAnimation();
     if ( mode != myMode ) {
         switch ( mode ) {
         case CurAction3d_DynamicPanning:
@@ -1332,6 +1416,7 @@ Standard_Real TIGLCreatorWidget::viewPrecision( bool resized )
  */
 bool TIGLCreatorWidget::makeScreenshot(const QString& filename, bool whiteBGEnabled, int width, int height, int quality)
 {
+    stopZoomAnimation();
     if (!myView) {
         return false;
     }

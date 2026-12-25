@@ -52,6 +52,7 @@
 class TopoDS_Shape;
 class gp_Pnt;
 class gp_Vec;
+class QVariantAnimation;
 class TIGLCreatorContext;
 class TIGLCreatorLightSourceManager;
 
@@ -215,9 +216,13 @@ private: // members
     QColor                          myBGColor;
     TIGLCreatorContext*             viewerContext;
     TIGLCreatorLightSourceManager*  myLightSourceManager;
+    QVariantAnimation*              myZoomAnimation{nullptr};
+    double                          myZoomTargetLogScale{0.0};
 
 private: // methods
     void initialize();
+    void zoomBy(double steps);
+    void stopZoomAnimation();
 
     void onLeftButtonDown  ( Qt::KeyboardModifiers nFlags, const QPoint point );
     void onMiddleButtonDown( Qt::KeyboardModifiers nFlags, const QPoint point );

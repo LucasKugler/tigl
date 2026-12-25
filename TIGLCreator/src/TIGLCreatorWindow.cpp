@@ -72,6 +72,73 @@ namespace
     QString makeLink(const QString& linkText, const QString& address) {
         return QString("<a style='color: #8eceff;' href='%1'>%2</a>").arg(address).arg(linkText);
     }
+
+    QStringList supportedDroppedFiles(const QMimeData* mimeData)
+    {
+        if (!mimeData)
+            return QStringList();
+
+        const auto addFile = [](QStringList& files, const QString& fileName) {
+            const QFileInfo info(fileName);
+            static const QStringList supportedSuffixes = QStringList()
+                << "xml" << "brep" << "step" << "stp"
+                << "iges" << "igs" << "stl" << "mesh";
+
+#ifdef Q_OS_WIN
+            // QFileInfo also accepts drive-relative paths such as C:file.xml.
+            // Only accept fully qualified paths from the plain-text fallback.
+            const bool isDriveRelative = fileName.size() >= 2
+                && fileName.at(1) == ':'
+                && (fileName.size() == 2
+                    || (fileName.at(2) != '/' && fileName.at(2) != '\\'));
+            if (isDriveRelative)
+                return;
+#endif
+
+            if (!info.isAbsolute() || !info.isFile())
+                return;
+
+            if (!supportedSuffixes.contains(info.suffix(), Qt::CaseInsensitive))
+                return;
+
+            const QString absolutePath = info.absoluteFilePath();
+            if (!files.contains(absolutePath))
+                files.append(absolutePath);
+        };
+
+        QStringList textFiles;
+        const QStringList lines = mimeData->text().split('\n');
+        for (QString line : lines) {
+            if (line.endsWith('\r'))
+                line.chop(1);
+
+            if (line.isEmpty())
+                continue;
+
+            // Do not URL-parse raw native paths: on Qt 4, characters such as
+            // '#' and '?' could otherwise be interpreted as URL delimiters.
+            if (line.startsWith("file:", Qt::CaseInsensitive)) {
+                const QUrl url(line);
+                addFile(textFiles, url.toLocalFile());
+            }
+            else {
+                addFile(textFiles, line);
+            }
+        }
+
+        QStringList urlFiles;
+        const QList<QUrl> urls = mimeData->urls();
+        for (const QUrl& url : urls)
+            addFile(urlFiles, url.toLocalFile());
+
+        // VS Code can limit its URI list to the first selected file and can
+        // advertise a delayed CF_HDROP that Qt cannot read. Use the more
+        // complete validated representation, retaining URL precedence on ties.
+        if (textFiles.size() > urlFiles.size())
+            return textFiles;
+
+        return urlFiles;
+    }
 }
 
 TIGLCreatorWindow::TIGLCreatorWindow()
@@ -224,30 +291,26 @@ TIGLCreatorWindow::~TIGLCreatorWindow()
 
 void TIGLCreatorWindow::dragEnterEvent(QDragEnterEvent * ev)
 {
-    QList<QUrl> urls = ev->mimeData()->urls();
-    foreach (QUrl url, urls) {
-        if (!url.toLocalFile().isEmpty()) {
-            QString suffix = QFileInfo(url.toLocalFile()).suffix();
-            if (suffix == "xml" || suffix == "brep" || suffix == "stp" || suffix == "igs" || suffix == "mesh") {
-                ev->accept();
-            }
-        }
+    if (supportedDroppedFiles(ev->mimeData()).isEmpty()) {
+        ev->ignore();
+        return;
     }
+
+    ev->acceptProposedAction();
 }
 
 void TIGLCreatorWindow::dropEvent(QDropEvent *ev)
 {
-    QList<QUrl> urls = ev->mimeData()->urls();
-    foreach (QUrl url, urls) {
-        if (!url.toLocalFile().isEmpty()) {
-            QString suffix = QFileInfo(url.toLocalFile()).suffix();
-            if (suffix == "xml" || suffix == "brep" || suffix == "stp" || suffix == "igs" || suffix == "mesh") {
-                ev->accept();
-                // load file
-                openFile(url.toLocalFile());
-            }
-        }
+    const QStringList files = supportedDroppedFiles(ev->mimeData());
+    if (files.isEmpty()) {
+        ev->ignore();
+        return;
     }
+
+    ev->acceptProposedAction();
+
+    for (const QString& file : files)
+        openFile(file);
 }
 
 

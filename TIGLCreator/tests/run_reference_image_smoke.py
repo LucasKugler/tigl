@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and run the reference-image Xvfb smoke regressions.
+"""Build and run the TiGLCreator Xvfb smoke regressions.
 
 This intentionally reuses the existing tiglcreator Ninja objects. It is a
 reproducible smoke test, not a second application build or a GUI test framework.
@@ -64,7 +64,7 @@ def main():
     link_args = shlex.split(link_line)
 
     xvfb = shutil.which("xvfb-run")
-    for name in ("ReferenceImageManagerSmoke", "ReferenceImageRenderingSmoke"):
+    for name in ("ReferenceImageManagerSmoke", "ReferenceImageRenderingSmoke", "ZoomSmoke"):
         source = tests_dir / (name + ".cpp")
         object_file = output_dir / (name + ".o")
         executable = output_dir / name

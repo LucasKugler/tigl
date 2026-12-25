@@ -1,4 +1,6 @@
-# Reference-image smoke regressions
+# TiGLCreator smoke regressions
+
+`ZoomSmoke.cpp` covers animated wheel zoom, fine-grained angle and pixel deltas, reverse zoom, rapid-event accumulation, empty events, and cancellation by direct camera commands.
 
 `ReferenceImageManagerSmoke.cpp` covers model-only export and fitting, reference-safe model operations, remove/undo order and selection, failed-add redo preservation, camera twist rejection, rotated/DPR-aware fitting, positive-X movement, overlapping-image order, BotOSD/TopOSD layer assignment, model occlusion on both sides of the image plane, and model transparency revealing the image.
 

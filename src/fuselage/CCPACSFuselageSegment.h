@@ -121,8 +121,9 @@ public:
     // is output or whether a point is output for parameters on the surface.
     TIGL_EXPORT gp_Pnt GetPoint(double eta, double zeta, TiglGetPointBehavior behavior = asParameterOnSurface);
 
-    // Gets the origin (0, 0, 0) of the inner & outer profiles after trafo
-    // These should be a good approximation for the center point
+    // Gets the origin (0, 0, 0) of the inner & outer profiles after trafo.
+    // These should be a good approximation for the center point. Multi-segment
+    // shapes use shape-local origins for guide-curve parametrization.
     TIGL_EXPORT gp_Pnt GetTransformedProfileOriginStart() const;
     TIGL_EXPORT gp_Pnt GetTransformedProfileOriginEnd() const;
 
@@ -160,6 +161,9 @@ public:
     TIGL_EXPORT TiglGeometricComponentIntent GetComponentIntent() const override { return  TIGL_INTENT_LOGICAL; }
 
     TIGL_EXPORT bool IsIndependentGeometry() const override;
+
+    // Clears cached geometry when the component is built in a different parent context.
+    TIGL_EXPORT void InvalidateContext() const;
 
     // Returns the number of faces in the loft. This depends on the number of guide curves as well as if the fuselage has a symmetry plane.
     TIGL_EXPORT int GetNumberOfLoftFaces() const;

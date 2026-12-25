@@ -30,6 +30,7 @@ class CCPACSNacelleCowl : public generated::CPACSNacelleCowl
 public:
     // Constructor
     TIGL_EXPORT CCPACSNacelleCowl(CCPACSEngineNacelle* parent, CTiglUIDManager* uidMgr);
+    TIGL_EXPORT CCPACSNacelleCowl(CCPACSEnginePolarNacelleGeometry* parent, CTiglUIDManager* uidMgr);
     TIGL_EXPORT PNamedShape BuildLoft() const;
 
 private:

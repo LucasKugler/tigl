@@ -16,8 +16,8 @@
 // limitations under the License.
 
 #include <cassert>
+#include "CCPACSEngines.h"
 #include "CPACSEngine.h"
-#include "CPACSEngines.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
 #include "CTiglUIDManager.h"
@@ -27,7 +27,7 @@ namespace tigl
 {
 namespace generated
 {
-    CPACSEngine::CPACSEngine(CPACSEngines* parent, CTiglUIDManager* uidMgr)
+    CPACSEngine::CPACSEngine(CCPACSEngines* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
     {
         //assert(parent != NULL);
@@ -39,12 +39,12 @@ namespace generated
         if (m_uidMgr) m_uidMgr->TryUnregisterObject(m_uID);
     }
 
-    const CPACSEngines* CPACSEngine::GetParent() const
+    const CCPACSEngines* CPACSEngine::GetParent() const
     {
         return m_parent;
     }
 
-    CPACSEngines* CPACSEngine::GetParent()
+    CCPACSEngines* CPACSEngine::GetParent()
     {
         return m_parent;
     }
@@ -120,12 +120,34 @@ namespace generated
 
         // read element nacelle
         if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelle")) {
-            m_nacelle = boost::in_place(this, m_uidMgr);
+            m_nacelle = boost::in_place(reinterpret_cast<CCPACSEngine*>(this), m_uidMgr);
             try {
                 m_nacelle->ReadCPACS(tixiHandle, xpath + "/nacelle");
             } catch(const std::exception& e) {
                 LOG(ERROR) << "Failed to read nacelle at xpath " << xpath << ": " << e.what();
                 m_nacelle = boost::none;
+            }
+        }
+
+        // read element nacelles
+        if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelles")) {
+            m_nacelles = boost::in_place(reinterpret_cast<CCPACSEngine*>(this), m_uidMgr);
+            try {
+                m_nacelles->ReadCPACS(tixiHandle, xpath + "/nacelles");
+            } catch(const std::exception& e) {
+                LOG(ERROR) << "Failed to read nacelles at xpath " << xpath << ": " << e.what();
+                m_nacelles = boost::none;
+            }
+        }
+
+        // read element defaultNacelle
+        if (tixi::TixiCheckElement(tixiHandle, xpath + "/defaultNacelle")) {
+            m_defaultNacelle = boost::in_place(reinterpret_cast<CCPACSEngine*>(this), m_uidMgr);
+            try {
+                m_defaultNacelle->ReadCPACS(tixiHandle, xpath + "/defaultNacelle");
+            } catch(const std::exception& e) {
+                LOG(ERROR) << "Failed to read defaultNacelle at xpath " << xpath << ": " << e.what();
+                m_defaultNacelle = boost::none;
             }
         }
 
@@ -171,6 +193,28 @@ namespace generated
         else {
             if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelle")) {
                 tixi::TixiRemoveElement(tixiHandle, xpath + "/nacelle");
+            }
+        }
+
+        // write element nacelles
+        if (m_nacelles) {
+            tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/nacelles");
+            m_nacelles->WriteCPACS(tixiHandle, xpath + "/nacelles");
+        }
+        else {
+            if (tixi::TixiCheckElement(tixiHandle, xpath + "/nacelles")) {
+                tixi::TixiRemoveElement(tixiHandle, xpath + "/nacelles");
+            }
+        }
+
+        // write element defaultNacelle
+        if (m_defaultNacelle) {
+            tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/defaultNacelle");
+            m_defaultNacelle->WriteCPACS(tixiHandle, xpath + "/defaultNacelle");
+        }
+        else {
+            if (tixi::TixiCheckElement(tixiHandle, xpath + "/defaultNacelle")) {
+                tixi::TixiRemoveElement(tixiHandle, xpath + "/defaultNacelle");
             }
         }
 
@@ -234,16 +278,60 @@ namespace generated
         return m_nacelle;
     }
 
+    const boost::optional<CCPACSEngineNacelles>& CPACSEngine::GetNacelles() const
+    {
+        return m_nacelles;
+    }
+
+    boost::optional<CCPACSEngineNacelles>& CPACSEngine::GetNacelles()
+    {
+        return m_nacelles;
+    }
+
+    const boost::optional<CCPACSEngineNacelleSelection>& CPACSEngine::GetDefaultNacelle() const
+    {
+        return m_defaultNacelle;
+    }
+
+    boost::optional<CCPACSEngineNacelleSelection>& CPACSEngine::GetDefaultNacelle()
+    {
+        return m_defaultNacelle;
+    }
+
     CPACSEngineNacelle& CPACSEngine::GetNacelle(CreateIfNotExistsTag)
     {
         if (!m_nacelle)
-            m_nacelle = boost::in_place(this, m_uidMgr);
+            m_nacelle = boost::in_place(reinterpret_cast<CCPACSEngine*>(this), m_uidMgr);
         return *m_nacelle;
     }
 
     void CPACSEngine::RemoveNacelle()
     {
         m_nacelle = boost::none;
+    }
+
+    CCPACSEngineNacelles& CPACSEngine::GetNacelles(CreateIfNotExistsTag)
+    {
+        if (!m_nacelles)
+            m_nacelles = boost::in_place(reinterpret_cast<CCPACSEngine*>(this), m_uidMgr);
+        return *m_nacelles;
+    }
+
+    void CPACSEngine::RemoveNacelles()
+    {
+        m_nacelles = boost::none;
+    }
+
+    CCPACSEngineNacelleSelection& CPACSEngine::GetDefaultNacelle(CreateIfNotExistsTag)
+    {
+        if (!m_defaultNacelle)
+            m_defaultNacelle = boost::in_place(reinterpret_cast<CCPACSEngine*>(this), m_uidMgr);
+        return *m_defaultNacelle;
+    }
+
+    void CPACSEngine::RemoveDefaultNacelle()
+    {
+        m_defaultNacelle = boost::none;
     }
 
 } // namespace generated

@@ -98,6 +98,17 @@ namespace generated
             LOG(ERROR) << "Required element sections is missing at xpath " << xpath;
         }
 
+        // read element positionings
+        if (tixi::TixiCheckElement(tixiHandle, xpath + "/positionings")) {
+            m_positionings = boost::in_place(this, m_uidMgr);
+            try {
+                m_positionings->ReadCPACS(tixiHandle, xpath + "/positionings");
+            } catch(const std::exception& e) {
+                LOG(ERROR) << "Failed to read positionings at xpath " << xpath << ": " << e.what();
+                m_positionings = boost::none;
+            }
+        }
+
         // read element segments
         if (tixi::TixiCheckElement(tixiHandle, xpath + "/segments")) {
             m_segments.ReadCPACS(tixiHandle, xpath + "/segments");
@@ -134,6 +145,17 @@ namespace generated
         // write element sections
         tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/sections");
         m_sections.WriteCPACS(tixiHandle, xpath + "/sections");
+
+        // write element positionings
+        if (m_positionings) {
+            tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/positionings");
+            m_positionings->WriteCPACS(tixiHandle, xpath + "/positionings");
+        }
+        else {
+            if (tixi::TixiCheckElement(tixiHandle, xpath + "/positionings")) {
+                tixi::TixiRemoveElement(tixiHandle, xpath + "/positionings");
+            }
+        }
 
         // write element segments
         tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/segments");
@@ -172,6 +194,16 @@ namespace generated
         return m_sections;
     }
 
+    const boost::optional<CCPACSPositionings>& CPACSMultiSegmentShape::GetPositionings() const
+    {
+        return m_positionings;
+    }
+
+    boost::optional<CCPACSPositionings>& CPACSMultiSegmentShape::GetPositionings()
+    {
+        return m_positionings;
+    }
+
     const CCPACSFuselageSegments& CPACSMultiSegmentShape::GetSegments() const
     {
         return m_segments;
@@ -190,6 +222,18 @@ namespace generated
     boost::optional<CCPACSTransformationSE3>& CPACSMultiSegmentShape::GetTransformation()
     {
         return m_transformation;
+    }
+
+    CCPACSPositionings& CPACSMultiSegmentShape::GetPositionings(CreateIfNotExistsTag)
+    {
+        if (!m_positionings)
+            m_positionings = boost::in_place(this, m_uidMgr);
+        return *m_positionings;
+    }
+
+    void CPACSMultiSegmentShape::RemovePositionings()
+    {
+        m_positionings = boost::none;
     }
 
     CCPACSTransformationSE3& CPACSMultiSegmentShape::GetTransformation(CreateIfNotExistsTag)

@@ -37,15 +37,19 @@ class CCPACSWing;
 
 namespace generated
 {
+    class CPACSMultiSegmentShape;
+
     // This class is used in:
     // CPACSDuct
     // CPACSEnginePylon
     // CPACSFuselage
+    // CPACSMultiSegmentShape
     // CPACSWing
 
-    /// @brief Positionings of the wing.
+    /// @brief Positionings of the sections of a component
     /// 
-    /// The positionings of the wing sections.
+    /// Translations of the sections of a wing, fuselage, duct, engine pylon or multi-segment shape, each given by a length, a sweep angle and a dihedral angle ( positioningType ).
+    /// A section without positioning is not translated.
     /// 
     class CPACSPositionings
     {
@@ -53,6 +57,7 @@ namespace generated
         TIGL_EXPORT CPACSPositionings(CCPACSDuct* parent, CTiglUIDManager* uidMgr);
         TIGL_EXPORT CPACSPositionings(CCPACSEnginePylon* parent, CTiglUIDManager* uidMgr);
         TIGL_EXPORT CPACSPositionings(CCPACSFuselage* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSPositionings(CPACSMultiSegmentShape* parent, CTiglUIDManager* uidMgr);
         TIGL_EXPORT CPACSPositionings(CCPACSWing* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSPositionings();
@@ -66,7 +71,7 @@ namespace generated
         template<typename P>
         P* GetParent()
         {
-            static_assert(std::is_same<P, CCPACSDuct>::value || std::is_same<P, CCPACSEnginePylon>::value || std::is_same<P, CCPACSFuselage>::value || std::is_same<P, CCPACSWing>::value, "template argument for P is not a parent class of CPACSPositionings");
+            static_assert(std::is_same<P, CCPACSDuct>::value || std::is_same<P, CCPACSEnginePylon>::value || std::is_same<P, CCPACSFuselage>::value || std::is_same<P, CPACSMultiSegmentShape>::value || std::is_same<P, CCPACSWing>::value, "template argument for P is not a parent class of CPACSPositionings");
             if (!IsParent<P>()) {
                 throw CTiglError("bad parent");
             }
@@ -76,7 +81,7 @@ namespace generated
         template<typename P>
         const P* GetParent() const
         {
-            static_assert(std::is_same<P, CCPACSDuct>::value || std::is_same<P, CCPACSEnginePylon>::value || std::is_same<P, CCPACSFuselage>::value || std::is_same<P, CCPACSWing>::value, "template argument for P is not a parent class of CPACSPositionings");
+            static_assert(std::is_same<P, CCPACSDuct>::value || std::is_same<P, CCPACSEnginePylon>::value || std::is_same<P, CCPACSFuselage>::value || std::is_same<P, CPACSMultiSegmentShape>::value || std::is_same<P, CCPACSWing>::value, "template argument for P is not a parent class of CPACSPositionings");
             if (!IsParent<P>()) {
                 throw CTiglError("bad parent");
             }
@@ -126,4 +131,7 @@ namespace generated
 } // namespace generated
 
 // CPACSPositionings is customized, use type CCPACSPositionings directly
+
+// Aliases in tigl namespace
+using CCPACSMultiSegmentShape = generated::CPACSMultiSegmentShape;
 } // namespace tigl

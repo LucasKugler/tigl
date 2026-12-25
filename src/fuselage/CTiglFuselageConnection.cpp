@@ -159,7 +159,9 @@ CTiglTransformation CTiglFuselageConnection::GetSectionElementTransformation() c
 
 bool CTiglFuselageConnection::ParentComponentHasPositionings() const
 {
-    return (segment->GetParent()->IsParent<CCPACSFuselage>() || segment->GetParent()->IsParent<CCPACSDuct>());
+    return (segment->GetParent()->IsParent<CCPACSFuselage>() ||
+            segment->GetParent()->IsParent<CCPACSDuct>() ||
+            segment->GetParent()->IsParent<CCPACSMultiSegmentShape>());
 }
 
 CCPACSFuselageSections const& CTiglFuselageConnection::GetParentComponentSections() const
@@ -188,6 +190,9 @@ boost::optional<CCPACSPositionings>& CTiglFuselageConnection::GetParentComponent
     }
     else if (segment->GetParent()->IsParent<CCPACSDuct>()) {
         return segment->GetParent()->GetParent<CCPACSDuct>()->GetPositionings();
+    }
+    else if (segment->GetParent()->IsParent<CCPACSMultiSegmentShape>()) {
+        return segment->GetParent()->GetParent<CCPACSMultiSegmentShape>()->GetPositionings();
     }
     else {
         throw CTiglError("CTiglFuselageConnection: Unknown parent for segment.");

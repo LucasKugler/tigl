@@ -20,7 +20,9 @@
 #include <memory>
 #include <string>
 #include <tixi.h>
+#include <typeinfo>
 #include <vector>
+#include "CTiglError.h"
 #include "tigl_internal.h"
 
 namespace tigl
@@ -32,9 +34,11 @@ namespace generated
 {
     class CPACSMultiSegmentShape;
     class CPACSElementGeometry;
+    class CPACSEngineMultiSectionNacelleGeometry;
 
     // This class is used in:
     // CPACSElementGeometry
+    // CPACSEngineMultiSectionNacelleGeometry
 
     /// @brief Multi-segment shapes
     /// 
@@ -43,12 +47,35 @@ namespace generated
     {
     public:
         TIGL_EXPORT CPACSMultiSegmentShapes(CPACSElementGeometry* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSMultiSegmentShapes(CPACSEngineMultiSectionNacelleGeometry* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSMultiSegmentShapes();
 
-        TIGL_EXPORT CPACSElementGeometry* GetParent();
+        template<typename P>
+        bool IsParent() const
+        {
+            return m_parentType != NULL && *m_parentType == typeid(P);
+        }
 
-        TIGL_EXPORT const CPACSElementGeometry* GetParent() const;
+        template<typename P>
+        P* GetParent()
+        {
+            static_assert(std::is_same<P, CPACSElementGeometry>::value || std::is_same<P, CPACSEngineMultiSectionNacelleGeometry>::value, "template argument for P is not a parent class of CPACSMultiSegmentShapes");
+            if (!IsParent<P>()) {
+                throw CTiglError("bad parent");
+            }
+            return static_cast<P*>(m_parent);
+        }
+
+        template<typename P>
+        const P* GetParent() const
+        {
+            static_assert(std::is_same<P, CPACSElementGeometry>::value || std::is_same<P, CPACSEngineMultiSectionNacelleGeometry>::value, "template argument for P is not a parent class of CPACSMultiSegmentShapes");
+            if (!IsParent<P>()) {
+                throw CTiglError("bad parent");
+            }
+            return static_cast<P*>(m_parent);
+        }
 
         TIGL_EXPORT virtual CTiglUIDObject* GetNextUIDParent();
         TIGL_EXPORT virtual const CTiglUIDObject* GetNextUIDParent() const;
@@ -71,7 +98,8 @@ namespace generated
         TIGL_EXPORT virtual void RemoveMultiSegmentShape(CPACSMultiSegmentShape& ref);
 
     protected:
-        CPACSElementGeometry* m_parent;
+        void* m_parent;
+        const std::type_info* m_parentType;
 
         CTiglUIDManager* m_uidMgr;
 
@@ -91,4 +119,5 @@ namespace generated
 using CCPACSMultiSegmentShapes = generated::CPACSMultiSegmentShapes;
 using CCPACSMultiSegmentShape = generated::CPACSMultiSegmentShape;
 using CCPACSElementGeometry = generated::CPACSElementGeometry;
+using CCPACSEngineMultiSectionNacelleGeometry = generated::CPACSEngineMultiSectionNacelleGeometry;
 } // namespace tigl

@@ -16,7 +16,7 @@
 // limitations under the License.
 
 #include <cassert>
-#include "CPACSEngine.h"
+#include "CCPACSEngine.h"
 #include "CPACSEngineNacelle.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -27,7 +27,7 @@ namespace tigl
 {
 namespace generated
 {
-    CPACSEngineNacelle::CPACSEngineNacelle(CPACSEngine* parent, CTiglUIDManager* uidMgr)
+    CPACSEngineNacelle::CPACSEngineNacelle(CCPACSEngine* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
         , m_fanCowl(this, m_uidMgr)
     {
@@ -40,12 +40,12 @@ namespace generated
         if (m_uidMgr) m_uidMgr->TryUnregisterObject(m_uID);
     }
 
-    const CPACSEngine* CPACSEngineNacelle::GetParent() const
+    const CCPACSEngine* CPACSEngineNacelle::GetParent() const
     {
         return m_parent;
     }
 
-    CPACSEngine* CPACSEngineNacelle::GetParent()
+    CCPACSEngine* CPACSEngineNacelle::GetParent()
     {
         return m_parent;
     }
@@ -78,17 +78,6 @@ namespace generated
 
     void CPACSEngineNacelle::ReadCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath)
     {
-        // read attribute uID
-        if (tixi::TixiCheckAttribute(tixiHandle, xpath, "uID")) {
-            m_uID = tixi::TixiGetAttribute<std::string>(tixiHandle, xpath, "uID");
-            if (m_uID.empty()) {
-                LOG(WARNING) << "Required attribute uID is empty at xpath " << xpath;
-            }
-        }
-        else {
-            LOG(ERROR) << "Required attribute uID is missing at xpath " << xpath;
-        }
-
         // read element fanCowl
         if (tixi::TixiCheckElement(tixiHandle, xpath + "/fanCowl")) {
             m_fanCowl.ReadCPACS(tixiHandle, xpath + "/fanCowl");
@@ -119,14 +108,22 @@ namespace generated
             }
         }
 
+        // read attribute uID
+        if (tixi::TixiCheckAttribute(tixiHandle, xpath, "uID")) {
+            m_uID = tixi::TixiGetAttribute<std::string>(tixiHandle, xpath, "uID");
+            if (m_uID.empty()) {
+                LOG(WARNING) << "Required attribute uID is empty at xpath " << xpath;
+            }
+        }
+        else {
+            LOG(ERROR) << "Required attribute uID is missing at xpath " << xpath;
+        }
+
         if (m_uidMgr && !m_uID.empty()) m_uidMgr->RegisterObject(m_uID, *this);
     }
 
     void CPACSEngineNacelle::WriteCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath) const
     {
-        // write attribute uID
-        tixi::TixiSaveAttribute(tixiHandle, xpath, "uID", m_uID);
-
         // write element fanCowl
         tixi::TixiCreateElementIfNotExists(tixiHandle, xpath + "/fanCowl");
         m_fanCowl.WriteCPACS(tixiHandle, xpath + "/fanCowl");
@@ -153,24 +150,9 @@ namespace generated
             }
         }
 
-    }
+        // write attribute uID
+        tixi::TixiSaveAttribute(tixiHandle, xpath, "uID", m_uID);
 
-    const std::string& CPACSEngineNacelle::GetUID() const
-    {
-        return m_uID;
-    }
-
-    void CPACSEngineNacelle::SetUID(const std::string& value)
-    {
-        if (m_uidMgr && value != m_uID) {
-            if (m_uID.empty()) {
-                m_uidMgr->RegisterObject(value, *this);
-            }
-            else {
-                m_uidMgr->UpdateObjectUID(m_uID, value);
-            }
-        }
-        m_uID = value;
     }
 
     const CCPACSNacelleCowl& CPACSEngineNacelle::GetFanCowl() const
@@ -201,6 +183,24 @@ namespace generated
     boost::optional<CCPACSNacelleCenterCowl>& CPACSEngineNacelle::GetCenterCowl()
     {
         return m_centerCowl;
+    }
+
+    const std::string& CPACSEngineNacelle::GetUID() const
+    {
+        return m_uID;
+    }
+
+    void CPACSEngineNacelle::SetUID(const std::string& value)
+    {
+        if (m_uidMgr && value != m_uID) {
+            if (m_uID.empty()) {
+                m_uidMgr->RegisterObject(value, *this);
+            }
+            else {
+                m_uidMgr->UpdateObjectUID(m_uID, value);
+            }
+        }
+        m_uID = value;
     }
 
     CCPACSNacelleCowl& CPACSEngineNacelle::GetCoreCowl(CreateIfNotExistsTag)

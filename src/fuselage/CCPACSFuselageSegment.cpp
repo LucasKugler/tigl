@@ -213,6 +213,13 @@ bool CCPACSFuselageSegment::IsIndependentGeometry() const
     return !m_parent->IsParent<generated::CPACSMultiSegmentShape>();
 }
 
+void CCPACSFuselageSegment::InvalidateContext() const
+{
+    CTiglAbstractSegment<CCPACSFuselageSegment>::Reset();
+    surfacePropertiesCache.clear();
+    surfaceCache.clear();
+}
+
 void CCPACSFuselageSegment::SetFromElementUID(const std::string& value) {
     generated::CPACSFuselageSegment::SetFromElementUID(value);
     startConnection = CTiglFuselageConnection(m_fromElementUID, this);
@@ -678,12 +685,20 @@ gp_Pnt CCPACSFuselageSegment::GetPoint(double eta, double zeta, TiglGetPointBeha
 
 TIGL_EXPORT gp_Pnt CCPACSFuselageSegment::GetTransformedProfileOriginStart() const
 {
-    return transformProfilePoint(GetParent()->GetParentComponent()->GetTransformationMatrix(), startConnection, gp_Pnt(0., 0., 0.));
+    CTiglTransformation parentTransformation;
+    if (!GetParent()->IsParent<CCPACSMultiSegmentShape>()) {
+        parentTransformation = GetParent()->GetParentComponent()->GetTransformationMatrix();
+    }
+    return transformProfilePoint(parentTransformation, startConnection, gp_Pnt(0., 0., 0.));
 }
 
 TIGL_EXPORT gp_Pnt CCPACSFuselageSegment::GetTransformedProfileOriginEnd() const
 {
-    return transformProfilePoint(GetParent()->GetParentComponent()->GetTransformationMatrix(), endConnection, gp_Pnt(0., 0., 0.));
+    CTiglTransformation parentTransformation;
+    if (!GetParent()->IsParent<CCPACSMultiSegmentShape>()) {
+        parentTransformation = GetParent()->GetParentComponent()->GetTransformationMatrix();
+    }
+    return transformProfilePoint(parentTransformation, endConnection, gp_Pnt(0., 0., 0.));
 }
 
 

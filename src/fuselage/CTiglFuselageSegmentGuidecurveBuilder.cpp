@@ -24,6 +24,7 @@
 #include "CCPACSConfiguration.h"
 #include "CCPACSGuideCurveAlgo.h"
 #include "CCPACSFuselageProfileGetPointAlgo.h"
+#include "generated/CPACSMultiSegmentShape.h"
 
 #include "tiglcommonfunctions.h"
 
@@ -53,9 +54,17 @@ std::vector<gp_Pnt> CTiglFuselageSegmentGuidecurveBuilder::BuildGuideCurvePnts(c
     TopoDS_Wire startWire = startProfile.GetWire(!startProfile.GetMirrorSymmetry());
     TopoDS_Wire endWire   = endProfile.GetWire(!endProfile.GetMirrorSymmetry());
 
-    // get profile wires in world coordinates
-    startWire = TopoDS::Wire(transformFuselageProfileGeometry(m_segment.GetParent()->GetParentComponent()->GetTransformationMatrix(), startConnection, startWire));
-    endWire   = TopoDS::Wire(transformFuselageProfileGeometry(m_segment.GetParent()->GetParentComponent()->GetTransformationMatrix(), endConnection, endWire));
+    // Multi-segment shapes are lofted in local coordinates by
+    // CTiglElementGeometryBuilder. Keep their guides in that same coordinate
+    // system; the caller applies the component transformation to the final loft.
+    CTiglTransformation parentTransformation;
+    if (!m_segment.GetParent()->IsParent<CCPACSMultiSegmentShape>()) {
+        parentTransformation = m_segment.GetParent()->GetParentComponent()->GetTransformationMatrix();
+    }
+
+    // get profile wires in the coordinate system used by the loft
+    startWire = TopoDS::Wire(transformFuselageProfileGeometry(parentTransformation, startConnection, startWire));
+    endWire   = TopoDS::Wire(transformFuselageProfileGeometry(parentTransformation, endConnection, endWire));
 
     // put wires into container for guide curve algo
     TopTools_SequenceOfShape startWireContainer;
@@ -63,9 +72,9 @@ std::vector<gp_Pnt> CTiglFuselageSegmentGuidecurveBuilder::BuildGuideCurvePnts(c
     TopTools_SequenceOfShape endWireContainer;
     endWireContainer.Append(endWire);
 
-    // get chord lengths for inner profile in word coordinates
-    TopoDS_Wire innerChordLineWire = TopoDS::Wire(transformFuselageProfileGeometry(m_segment.GetParent()->GetParentComponent()->GetTransformationMatrix(), startConnection, startProfile.GetDiameterWire()));
-    TopoDS_Wire outerChordLineWire = TopoDS::Wire(transformFuselageProfileGeometry(m_segment.GetParent()->GetParentComponent()->GetTransformationMatrix(), endConnection, endProfile.GetDiameterWire()));
+    // get chord lengths for inner profile in the loft coordinate system
+    TopoDS_Wire innerChordLineWire = TopoDS::Wire(transformFuselageProfileGeometry(parentTransformation, startConnection, startProfile.GetDiameterWire()));
+    TopoDS_Wire outerChordLineWire = TopoDS::Wire(transformFuselageProfileGeometry(parentTransformation, endConnection, endProfile.GetDiameterWire()));
     double innerScale = GetLength(innerChordLineWire);
     double outerScale = GetLength(outerChordLineWire);
 

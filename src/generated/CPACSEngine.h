@@ -19,6 +19,8 @@
 
 #include <boost/optional.hpp>
 #include <boost/utility/in_place_factory.hpp>
+#include <CCPACSEngineNacelles.h>
+#include <CCPACSEngineNacelleSelection.h>
 #include <string>
 #include <tixi.h>
 #include "CPACSEngineNacelle.h"
@@ -29,28 +31,31 @@
 namespace tigl
 {
 class CTiglUIDManager;
+class CCPACSEngines;
 
 namespace generated
 {
-    class CPACSEngines;
-
     // This class is used in:
     // CPACSEngines
 
     /// @brief Engine
     /// 
     /// Engine data.
+    /// Nacelle definitions owned by this engine may be instantiated by its positions.
+    /// A position selection overrides the defaultNacelle, which in turn overrides the direct nacelle element.
+    /// If neither is present, the position has no nacelle geometry.
+    /// References to nacelle definitions are restricted to the same engine.
     /// 
     class CPACSEngine : public CTiglReqUIDObject
     {
     public:
-        TIGL_EXPORT CPACSEngine(CPACSEngines* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEngine(CCPACSEngines* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSEngine();
 
-        TIGL_EXPORT CPACSEngines* GetParent();
+        TIGL_EXPORT CCPACSEngines* GetParent();
 
-        TIGL_EXPORT const CPACSEngines* GetParent() const;
+        TIGL_EXPORT const CCPACSEngines* GetParent() const;
 
         TIGL_EXPORT virtual CTiglUIDObject* GetNextUIDParent();
         TIGL_EXPORT virtual const CTiglUIDObject* GetNextUIDParent() const;
@@ -76,28 +81,48 @@ namespace generated
         TIGL_EXPORT virtual const boost::optional<CPACSEngineNacelle>& GetNacelle() const;
         TIGL_EXPORT virtual boost::optional<CPACSEngineNacelle>& GetNacelle();
 
+        TIGL_EXPORT virtual const boost::optional<CCPACSEngineNacelles>& GetNacelles() const;
+        TIGL_EXPORT virtual boost::optional<CCPACSEngineNacelles>& GetNacelles();
+
+        TIGL_EXPORT virtual const boost::optional<CCPACSEngineNacelleSelection>& GetDefaultNacelle() const;
+        TIGL_EXPORT virtual boost::optional<CCPACSEngineNacelleSelection>& GetDefaultNacelle();
+
         TIGL_EXPORT virtual CPACSEngineNacelle& GetNacelle(CreateIfNotExistsTag);
         TIGL_EXPORT virtual void RemoveNacelle();
 
+        TIGL_EXPORT virtual CCPACSEngineNacelles& GetNacelles(CreateIfNotExistsTag);
+        TIGL_EXPORT virtual void RemoveNacelles();
+
+        TIGL_EXPORT virtual CCPACSEngineNacelleSelection& GetDefaultNacelle(CreateIfNotExistsTag);
+        TIGL_EXPORT virtual void RemoveDefaultNacelle();
+
     protected:
-        CPACSEngines* m_parent;
+        CCPACSEngines* m_parent;
 
         CTiglUIDManager* m_uidMgr;
 
         /// UID
-        std::string                         m_uID;
+        std::string                                   m_uID;
 
         /// Name
-        std::string                         m_name;
+        std::string                                   m_name;
 
         /// Description
-        boost::optional<std::string>        m_description;
+        boost::optional<std::string>                  m_description;
 
         /// Scaling of engine take-off thrust
-        boost::optional<double>             m_thrust00Scaling;
+        boost::optional<double>                       m_thrust00Scaling;
 
-        /// Nacelle
-        boost::optional<CPACSEngineNacelle> m_nacelle;
+        /// Direct polar nacelle geometry. Used when no defaultNacelle is specified.
+        boost::optional<CPACSEngineNacelle>           m_nacelle;
+
+        /// Reusable nacelle definitions owned by this engine.
+        /// This collection does not implicitly select a default.
+        boost::optional<CCPACSEngineNacelles>         m_nacelles;
+
+        /// Default nacelle for positions without a nacelleSelection.
+        /// Takes precedence over the direct nacelle element.
+        boost::optional<CCPACSEngineNacelleSelection> m_defaultNacelle;
 
     private:
         CPACSEngine(const CPACSEngine&) = delete;
@@ -108,7 +133,5 @@ namespace generated
     };
 } // namespace generated
 
-// Aliases in tigl namespace
-using CCPACSEngine = generated::CPACSEngine;
-using CCPACSEngines = generated::CPACSEngines;
+// CPACSEngine is customized, use type CCPACSEngine directly
 } // namespace tigl

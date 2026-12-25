@@ -27,10 +27,10 @@ namespace tigl
 {
 class CTiglUIDManager;
 class CTiglUIDObject;
+class CCPACSEngine;
 
 namespace generated
 {
-    class CPACSEngine;
     class CPACSVehicles;
 
     // This class is used in:
@@ -60,20 +60,20 @@ namespace generated
         TIGL_EXPORT virtual void ReadCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath);
         TIGL_EXPORT virtual void WriteCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath) const;
 
-        TIGL_EXPORT virtual const std::vector<std::unique_ptr<CPACSEngine>>& GetEngines() const;
-        TIGL_EXPORT virtual std::vector<std::unique_ptr<CPACSEngine>>& GetEngines();
+        TIGL_EXPORT virtual const std::vector<std::unique_ptr<CCPACSEngine>>& GetEngines() const;
+        TIGL_EXPORT virtual std::vector<std::unique_ptr<CCPACSEngine>>& GetEngines();
 
         TIGL_EXPORT virtual size_t GetEngineCount() const;
         TIGL_EXPORT virtual size_t GetEngineIndex(const std::string& UID) const;
 
-        TIGL_EXPORT virtual const CPACSEngine& GetEngine(size_t index) const;
-        TIGL_EXPORT virtual CPACSEngine& GetEngine(size_t index);
+        TIGL_EXPORT virtual const CCPACSEngine& GetEngine(size_t index) const;
+        TIGL_EXPORT virtual CCPACSEngine& GetEngine(size_t index);
 
-        TIGL_EXPORT virtual const CPACSEngine& GetEngine(const std::string& UID) const;
-        TIGL_EXPORT virtual CPACSEngine& GetEngine(const std::string& UID);
+        TIGL_EXPORT virtual const CCPACSEngine& GetEngine(const std::string& UID) const;
+        TIGL_EXPORT virtual CCPACSEngine& GetEngine(const std::string& UID);
 
-        TIGL_EXPORT virtual CPACSEngine& AddEngine();
-        TIGL_EXPORT virtual void RemoveEngine(CPACSEngine& ref);
+        TIGL_EXPORT virtual CCPACSEngine& AddEngine();
+        TIGL_EXPORT virtual void RemoveEngine(CCPACSEngine& ref);
 
     protected:
         CPACSVehicles* m_parent;
@@ -81,7 +81,7 @@ namespace generated
         CTiglUIDManager* m_uidMgr;
 
         /// Engine
-        std::vector<std::unique_ptr<CPACSEngine>> m_engines;
+        std::vector<std::unique_ptr<CCPACSEngine>> m_engines;
 
     private:
         CPACSEngines(const CPACSEngines&) = delete;
@@ -92,8 +92,8 @@ namespace generated
     };
 } // namespace generated
 
+// CPACSEngines is customized, use type CCPACSEngines directly
+
 // Aliases in tigl namespace
-using CCPACSEngines = generated::CPACSEngines;
-using CCPACSEngine = generated::CPACSEngine;
 using CCPACSVehicles = generated::CPACSVehicles;
 } // namespace tigl

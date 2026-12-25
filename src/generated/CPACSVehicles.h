@@ -19,12 +19,12 @@
 
 #include <boost/optional.hpp>
 #include <boost/utility/in_place_factory.hpp>
+#include <CCPACSEngines.h>
 #include <string>
 #include <tixi.h>
 #include "CPACSAircraft.h"
 #include "CPACSDeckElements.h"
 #include "CPACSEnergyCarriers.h"
-#include "CPACSEngines.h"
 #include "CPACSFlightPoints.h"
 #include "CPACSGlobalPerformanceCases.h"
 #include "CPACSMaterials.h"
@@ -80,8 +80,8 @@ namespace generated
         TIGL_EXPORT virtual const boost::optional<CPACSRotorcraft>& GetRotorcraft() const;
         TIGL_EXPORT virtual boost::optional<CPACSRotorcraft>& GetRotorcraft();
 
-        TIGL_EXPORT virtual const boost::optional<CPACSEngines>& GetEngines() const;
-        TIGL_EXPORT virtual boost::optional<CPACSEngines>& GetEngines();
+        TIGL_EXPORT virtual const boost::optional<CCPACSEngines>& GetEngines() const;
+        TIGL_EXPORT virtual boost::optional<CCPACSEngines>& GetEngines();
 
         TIGL_EXPORT virtual const boost::optional<CPACSGlobalPerformanceCases>& GetPerformanceCases() const;
         TIGL_EXPORT virtual boost::optional<CPACSGlobalPerformanceCases>& GetPerformanceCases();
@@ -113,7 +113,7 @@ namespace generated
         TIGL_EXPORT virtual CPACSRotorcraft& GetRotorcraft(CreateIfNotExistsTag);
         TIGL_EXPORT virtual void RemoveRotorcraft();
 
-        TIGL_EXPORT virtual CPACSEngines& GetEngines(CreateIfNotExistsTag);
+        TIGL_EXPORT virtual CCPACSEngines& GetEngines(CreateIfNotExistsTag);
         TIGL_EXPORT virtual void RemoveEngines();
 
         TIGL_EXPORT virtual CPACSGlobalPerformanceCases& GetPerformanceCases(CreateIfNotExistsTag);
@@ -152,7 +152,7 @@ namespace generated
         boost::optional<CPACSRotorcraft>             m_rotorcraft;
 
         /// Engines
-        boost::optional<CPACSEngines>                m_engines;
+        boost::optional<CCPACSEngines>               m_engines;
 
         /// Performance cases
         boost::optional<CPACSGlobalPerformanceCases> m_performanceCases;

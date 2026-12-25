@@ -21,6 +21,7 @@
 #include "CCPACSEnginePylon.h"
 #include "CCPACSFuselage.h"
 #include "CCPACSWing.h"
+#include "CPACSMultiSegmentShape.h"
 #include "CPACSPositionings.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -56,6 +57,14 @@ namespace generated
         m_parentType = &typeid(CCPACSFuselage);
     }
 
+    CPACSPositionings::CPACSPositionings(CPACSMultiSegmentShape* parent, CTiglUIDManager* uidMgr)
+        : m_uidMgr(uidMgr)
+    {
+        //assert(parent != NULL);
+        m_parent = parent;
+        m_parentType = &typeid(CPACSMultiSegmentShape);
+    }
+
     CPACSPositionings::CPACSPositionings(CCPACSWing* parent, CTiglUIDManager* uidMgr)
         : m_uidMgr(uidMgr)
     {
@@ -80,6 +89,9 @@ namespace generated
             if (IsParent<CCPACSFuselage>()) {
                 return GetParent<CCPACSFuselage>();
             }
+            if (IsParent<CPACSMultiSegmentShape>()) {
+                return GetParent<CPACSMultiSegmentShape>()->GetNextUIDParent();
+            }
             if (IsParent<CCPACSWing>()) {
                 return GetParent<CCPACSWing>();
             }
@@ -98,6 +110,9 @@ namespace generated
             }
             if (IsParent<CCPACSFuselage>()) {
                 return GetParent<CCPACSFuselage>();
+            }
+            if (IsParent<CPACSMultiSegmentShape>()) {
+                return GetParent<CPACSMultiSegmentShape>()->GetNextUIDParent();
             }
             if (IsParent<CCPACSWing>()) {
                 return GetParent<CCPACSWing>();

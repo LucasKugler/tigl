@@ -138,8 +138,13 @@ CPACSControlSurfaceSteps                 CCPACSControlSurfaceSteps
 CPACSEnginePylon                         CCPACSEnginePylon
 
 // Engines
+CPACSEngine                              CCPACSEngine
+CPACSEngines                             CCPACSEngines
 CPACSEnginePositions                     CCPACSEnginePositions
 CPACSEnginePosition                      CCPACSEnginePosition
+CPACSEngineNacelles                      CCPACSEngineNacelles
+CPACSEngineNacelleSelection              CCPACSEngineNacelleSelection
+CPACSEngineNacelleDefinition             CCPACSEngineNacelleDefinition
 CPACSNacelleCowl                         CCPACSNacelleCowl
 CPACSNacelleSections                     CCPACSNacelleSections
 CPACSNacelleSection                      CCPACSNacelleSection

@@ -86,6 +86,7 @@ public:
     TIGL_EXPORT void SetConfiguration(CCPACSConfiguration const* cfg) const;
 
 private:
+    void InvalidateContext() const;
     void BuildGuideCurves(TopoDS_Compound& cache) const;
 
     Cache<TopoDS_Compound, CCPACSFuselageSegments> guideCurves;

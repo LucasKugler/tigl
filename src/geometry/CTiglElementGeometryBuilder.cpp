@@ -53,6 +53,19 @@ CTiglElementGeometryBuilder::CTiglElementGeometryBuilder(const CTiglRelativelyPo
 {
 }
 
+CTiglElementGeometryBuilder::CTiglElementGeometryBuilder(const CTiglRelativelyPositionedComponent& refComponent,
+                                                         const CCPACSConfiguration& refConfig,
+                                                         const CCPACSMultiSegmentShapes& shapes,
+                                                         const std::string& shapeName,
+                                                         const std::string& cpacsDocumentPath)
+    : m_multiSegmentShapes(&shapes)
+    , m_refComponent(&refComponent)
+    , m_refConfig(&refConfig)
+    , m_shapeName(shapeName)
+    , m_cpacsDocumentPath(cpacsDocumentPath)
+{
+}
+
 // Note:
 //   Transformations in system element geometries differ slightly from transformations
 //   used for relatively positioned components: since there is no parent component in
@@ -62,6 +75,10 @@ CTiglElementGeometryBuilder::CTiglElementGeometryBuilder(const CTiglRelativelyPo
 //   transformations and does not evaluate refType.
 PNamedShape CTiglElementGeometryBuilder::BuildShape() const
 {
+    if (m_multiSegmentShapes) {
+        return BuildMultiSegmentShapes(*m_multiSegmentShapes);
+    }
+
     const auto& geom = *m_geometry;
 
     // Set shape name
@@ -155,6 +172,27 @@ PNamedShape CTiglElementGeometryBuilder::BuildShape() const
     }
 
     return groupedShape;
+}
+
+PNamedShape CTiglElementGeometryBuilder::BuildMultiSegmentShapes(const CCPACSMultiSegmentShapes& multiSegmentShapes) const
+{
+    ListPNamedShape shapes;
+    const std::string baseName = m_shapeName.empty() ? "multiSegmentShape" : m_shapeName;
+    for (size_t i = 1; i <= multiSegmentShapes.GetMultiSegmentShapeCount(); ++i) {
+        const auto& shape = multiSegmentShapes.GetMultiSegmentShape(i);
+        const std::string name = baseName + "_" + std::to_string(i);
+        const TopoDS_Shape builtShape = BuildMultiSegmentShape(shape);
+        if (builtShape.IsNull()) {
+            throw CTiglError("Could not build multi-segment shape '" + name + "'.", TIGL_ERROR);
+        }
+        shapes.push_back(PNamedShape(new CNamedShape(builtShape, name)));
+    }
+
+    if (shapes.empty()) {
+        return PNamedShape();
+    }
+
+    return CGroupShapes(shapes).NamedShape();
 }
 
 TopoDS_Shape CTiglElementGeometryBuilder::BuildCuboidShape(const CCPACSCuboid& c) const
@@ -361,11 +399,18 @@ TopoDS_Shape CTiglElementGeometryBuilder::BuildMultiSegmentShape(const CCPACSMul
     lofter.setMakeSmooth(m.GetSmooth().get_value_or(true));
 
     TopoDS_Shape shape = lofter.Shape();
+    if (shape.IsNull()) {
+        throw CTiglError("Could not create loft for multi-segment shape in '" + m_shapeName + "'.", TIGL_ERROR);
+    }
 
     // apply SE3 transformation if present
     if (const auto& optTr = m.GetTransformation(); optTr) {
         const CTiglTransformation tr = optTr->getTransformationMatrix();
         shape                        = tr.Transform(shape);
+    }
+
+    if (shape.IsNull()) {
+        throw CTiglError("Could not transform multi-segment shape in '" + m_shapeName + "'.", TIGL_ERROR);
     }
 
     return shape;

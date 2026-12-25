@@ -19,10 +19,12 @@
 
 #include <boost/optional.hpp>
 #include <boost/utility/in_place_factory.hpp>
+#include <CCPACSEngineNacelleSelection.h>
 #include <CCPACSTransformation.h>
 #include <string>
 #include <TiglSymmetryAxis.h>
 #include <tixi.h>
+#include "CreateIfNotExists.h"
 #include "CTiglUIDObject.h"
 #include "ITiglUIDRefObject.h"
 #include "tigl_internal.h"
@@ -39,7 +41,14 @@ namespace generated
 
     /// @brief Engine position
     /// 
-    /// Data for a single engine
+    /// Data for a single engine installed at one place of the model.
+    /// A nacelleSelection overrides the engine defaultNacelle, which overrides the direct nacelle element.
+    /// If none of these is present, the position has no nacelle geometry.
+    /// A nacelleUID must reference a definition owned by the engine identified by engineUID; cross-engine references are not permitted.
+    /// External components such as landing gear reference the engine position UID, not a reusable nacelle definition.
+    /// The transformation places the engine coordinate system relative to parentUID, with its x-axis along the engine axis to the rear and its z-axis upwards.
+    /// Polar nacelle geometry retains the fan-plane origin defined in engineGeometryType.
+    /// Multi-section nacelle geometry uses the origin of the engine position, with sections following its x-axis and optional shape transformations relative to it.
     /// 
     class CPACSEnginePosition : public CTiglReqUIDObject, public ITiglUIDRefObject
     {
@@ -82,31 +91,42 @@ namespace generated
         TIGL_EXPORT virtual const CCPACSTransformation& GetTransformation() const;
         TIGL_EXPORT virtual CCPACSTransformation& GetTransformation();
 
+        TIGL_EXPORT virtual const boost::optional<CCPACSEngineNacelleSelection>& GetNacelleSelection() const;
+        TIGL_EXPORT virtual boost::optional<CCPACSEngineNacelleSelection>& GetNacelleSelection();
+
+        TIGL_EXPORT virtual CCPACSEngineNacelleSelection& GetNacelleSelection(CreateIfNotExistsTag);
+        TIGL_EXPORT virtual void RemoveNacelleSelection();
+
     protected:
         CCPACSEnginePositions* m_parent;
 
         CTiglUIDManager* m_uidMgr;
 
         /// UID
-        std::string                       m_uID;
+        std::string                                   m_uID;
 
         /// Symmetry plane the component is mirrored at
-        boost::optional<TiglSymmetryAxis> m_symmetry;
+        boost::optional<TiglSymmetryAxis>             m_symmetry;
 
         /// Name
-        std::string                       m_name;
+        std::string                                   m_name;
 
         /// Description
-        boost::optional<std::string>      m_description;
+        boost::optional<std::string>                  m_description;
 
         /// Reference to the used engine
-        std::string                       m_engineUID;
+        std::string                                   m_engineUID;
 
         /// Component, to which the engine is mounted
-        std::string                       m_parentUID;
+        std::string                                   m_parentUID;
 
         /// Position and orientation
-        CCPACSTransformation              m_transformation;
+        CCPACSTransformation                          m_transformation;
+
+        /// Nacelle selection for this position.
+        /// Overrides the engine defaultNacelle and the direct nacelle element.
+        /// If absent, defaultNacelle and then the direct nacelle element are used.
+        boost::optional<CCPACSEngineNacelleSelection> m_nacelleSelection;
 
     private:
         TIGL_EXPORT const CTiglUIDObject* GetNextUIDObject() const final;

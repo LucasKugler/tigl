@@ -17,6 +17,7 @@
 
 #include <cassert>
 #include "CPACSEngineNacelle.h"
+#include "CPACSEnginePolarNacelleGeometry.h"
 #include "CPACSNacelleCowl.h"
 #include "CTiglError.h"
 #include "CTiglLogging.h"
@@ -34,6 +35,17 @@ namespace generated
     {
         //assert(parent != NULL);
         m_parent = parent;
+        m_parentType = &typeid(CPACSEngineNacelle);
+    }
+
+    CPACSNacelleCowl::CPACSNacelleCowl(CPACSEnginePolarNacelleGeometry* parent, CTiglUIDManager* uidMgr)
+        : m_uidMgr(uidMgr)
+        , m_sections(reinterpret_cast<CCPACSNacelleCowl*>(this), m_uidMgr)
+        , m_rotationCurve(reinterpret_cast<CCPACSNacelleCowl*>(this), m_uidMgr)
+    {
+        //assert(parent != NULL);
+        m_parent = parent;
+        m_parentType = &typeid(CPACSEnginePolarNacelleGeometry);
     }
 
     CPACSNacelleCowl::~CPACSNacelleCowl()
@@ -41,24 +53,30 @@ namespace generated
         if (m_uidMgr) m_uidMgr->TryUnregisterObject(m_uID);
     }
 
-    const CPACSEngineNacelle* CPACSNacelleCowl::GetParent() const
-    {
-        return m_parent;
-    }
-
-    CPACSEngineNacelle* CPACSNacelleCowl::GetParent()
-    {
-        return m_parent;
-    }
-
     const CTiglUIDObject* CPACSNacelleCowl::GetNextUIDParent() const
     {
-        return m_parent;
+        if (m_parent) {
+            if (IsParent<CPACSEngineNacelle>()) {
+                return GetParent<CPACSEngineNacelle>();
+            }
+            if (IsParent<CPACSEnginePolarNacelleGeometry>()) {
+                return GetParent<CPACSEnginePolarNacelleGeometry>()->GetNextUIDParent();
+            }
+        }
+        return nullptr;
     }
 
     CTiglUIDObject* CPACSNacelleCowl::GetNextUIDParent()
     {
-        return m_parent;
+        if (m_parent) {
+            if (IsParent<CPACSEngineNacelle>()) {
+                return GetParent<CPACSEngineNacelle>();
+            }
+            if (IsParent<CPACSEnginePolarNacelleGeometry>()) {
+                return GetParent<CPACSEnginePolarNacelleGeometry>()->GetNextUIDParent();
+            }
+        }
+        return nullptr;
     }
 
     CTiglUIDManager& CPACSNacelleCowl::GetUIDManager()

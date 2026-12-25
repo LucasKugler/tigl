@@ -862,6 +862,20 @@ cpacs@dlr.de
                                 </ddue:content>
                             </ddue:section>
                             <ddue:section>
+                                <ddue:title>CPACS 3.6</ddue:title>
+                                <ddue:content>
+                                    <ddue:para>Not yet released</ddue:para>
+                                    <ddue:list class="bullet">
+                                        <ddue:listItem>
+                                            Add per-engine nacelle variants and position-specific polar or multi-section nacelle geometry
+                                        </ddue:listItem>
+                                        <ddue:listItem>
+                                            Allow fuselage positionings in <ddue:codeInline>multiSegmentShape</ddue:codeInline>
+                                        </ddue:listItem>
+                                    </ddue:list>
+                                </ddue:content>
+                            </ddue:section>
+                            <ddue:section>
                                 <ddue:title>CPACS 3.5.1</ddue:title>
                                 <ddue:content>
                                     <ddue:para>Release in 2026</ddue:para>
@@ -15517,6 +15531,159 @@ cpacs@dlr.de
         </xsd:complexContent>
     </xsd:complexType>
 
+    <xsd:complexType name="engineMultiSectionNacelleGeometryType">
+        <xsd:annotation>
+            <xsd:appinfo>
+                <sd:schemaDoc>
+                    <ddue:summary>
+                        <ddue:para>Multi-section engine nacelle geometry</ddue:para>
+                    </ddue:summary>
+                    <ddue:remarks>
+                        <ddue:para>
+                            The nacelle is described by one or more solid lofts along the engine x-axis.
+                            Sections, segments and positionings use the same definitions as other multi-section bodies.
+                            Each multi-segment shape can be placed independently relative to the engine coordinate system.
+                        </ddue:para>
+                    </ddue:remarks>
+                </sd:schemaDoc>
+            </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:complexContent>
+            <xsd:extension base="complexBaseType">
+                <xsd:all>
+                    <xsd:element name="multiSegmentShapes" type="multiSegmentShapesType">
+                        <xsd:annotation>
+                            <xsd:documentation>Multi-segment shapes forming the nacelle</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                </xsd:all>
+            </xsd:extension>
+        </xsd:complexContent>
+    </xsd:complexType>
+
+    <xsd:complexType name="engineNacelleDefinitionType">
+        <xsd:annotation>
+            <xsd:appinfo>
+                <sd:schemaDoc>
+                    <ddue:summary>
+                        <ddue:para>Reusable engine nacelle definition</ddue:para>
+                    </ddue:summary>
+                    <ddue:remarks>
+                        <ddue:para>
+                            A nacelle variant owned by one engine definition.
+                            Engine positions of the same engine may instantiate it by referencing its UID.
+                            External components reference the positioned engine, not this definition.
+                        </ddue:para>
+                    </ddue:remarks>
+                </sd:schemaDoc>
+            </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:complexContent>
+            <xsd:extension base="complexBaseType">
+                <xsd:sequence>
+                    <xsd:element name="name" type="stringBaseType">
+                        <xsd:annotation>
+                            <xsd:documentation>Name</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="description" minOccurs="0" type="stringBaseType">
+                        <xsd:annotation>
+                            <xsd:documentation>Description</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:choice>
+                        <xsd:element name="polarNacelle" type="enginePolarNacelleGeometryType">
+                            <xsd:annotation>
+                                <xsd:documentation>Polar nacelle geometry</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="multiSectionNacelle" type="engineMultiSectionNacelleGeometryType">
+                            <xsd:annotation>
+                                <xsd:documentation>Multi-section nacelle geometry</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                    </xsd:choice>
+                </xsd:sequence>
+                <xsd:attribute name="uID" use="required" type="xsd:ID">
+                    <xsd:annotation>
+                        <xsd:documentation>UID</xsd:documentation>
+                    </xsd:annotation>
+                </xsd:attribute>
+            </xsd:extension>
+        </xsd:complexContent>
+    </xsd:complexType>
+
+    <xsd:complexType name="engineNacelleSelectionType">
+        <xsd:annotation>
+            <xsd:appinfo>
+                <sd:schemaDoc>
+                    <ddue:summary>
+                        <ddue:para>Engine nacelle selection</ddue:para>
+                    </ddue:summary>
+                    <ddue:remarks>
+                        <ddue:para>
+                            Selects a reusable nacelle definition by UID or defines nacelle geometry inline.
+                            The selection is used for engine defaults and position-specific overrides.
+                        </ddue:para>
+                    </ddue:remarks>
+                </sd:schemaDoc>
+            </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:complexContent>
+            <xsd:extension base="complexBaseType">
+                <xsd:choice>
+                    <xsd:element name="nacelleUID" type="stringUIDBaseType">
+                        <xsd:annotation>
+                            <xsd:documentation>
+                                UID of a reusable nacelle definition owned by the same engine.
+                                Cross-engine references are not permitted.
+                            </xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="polarNacelle" type="enginePolarNacelleGeometryType">
+                        <xsd:annotation>
+                            <xsd:documentation>Inline polar nacelle geometry</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="multiSectionNacelle" type="engineMultiSectionNacelleGeometryType">
+                        <xsd:annotation>
+                            <xsd:documentation>Inline multi-section nacelle geometry</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                </xsd:choice>
+            </xsd:extension>
+        </xsd:complexContent>
+    </xsd:complexType>
+
+    <xsd:complexType name="engineNacellesType">
+        <xsd:annotation>
+            <xsd:appinfo>
+                <sd:schemaDoc>
+                    <ddue:summary>
+                        <ddue:para>Engine nacelle definitions</ddue:para>
+                    </ddue:summary>
+                    <ddue:remarks>
+                        <ddue:para>
+                            Nacelle variants owned by one engine.
+                            This collection does not implicitly select a default nacelle.
+                        </ddue:para>
+                    </ddue:remarks>
+                </sd:schemaDoc>
+            </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:complexContent>
+            <xsd:extension base="complexBaseType">
+                <xsd:sequence>
+                    <xsd:element name="nacelle" maxOccurs="unbounded" type="engineNacelleDefinitionType">
+                        <xsd:annotation>
+                            <xsd:documentation>Nacelle definition</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                </xsd:sequence>
+            </xsd:extension>
+        </xsd:complexContent>
+    </xsd:complexType>
+
     <xsd:complexType name="engineNacelleType">
         <xsd:annotation>
             <xsd:appinfo>
@@ -15525,48 +15692,13 @@ cpacs@dlr.de
                         <ddue:para>Engine nacelle</ddue:para>
                     </ddue:summary>
                     <ddue:remarks>
-                        <ddue:content>
-                            <ddue:para>The engine nacelle is part of an engine.
-                                It allows to define the outer geometry of the following engine components:</ddue:para>
-                            <ddue:list class="bullet">
-                                <ddue:listItem>Fan cowl</ddue:listItem>
-                                <ddue:listItem>Core cowl</ddue:listItem>
-                                <ddue:listItem>Center cowl</ddue:listItem>
-                            </ddue:list>
-                            <ddue:para>
-                                All geometric values refer to the fan position.
-                            </ddue:para>
-                            <ddue:para>
-                                The common use case for this definition includes bypass engines.
-                                In the case of non-bypass engines, the core cowl should be omitted.
-                            </ddue:para>
-                            <ddue:mediaLink>
-                                <ddue:image xlink:href="nacelle"/>
-                            </ddue:mediaLink>
-                        </ddue:content>
+                        <ddue:para>Polar engine nacelle geometry with a UID.</ddue:para>
                     </ddue:remarks>
                 </sd:schemaDoc>
             </xsd:appinfo>
         </xsd:annotation>
         <xsd:complexContent>
-            <xsd:extension base="complexBaseType">
-                <xsd:all>
-                    <xsd:element name="fanCowl" type="nacelleCowlType">
-                        <xsd:annotation>
-                            <xsd:documentation>Fan cowl</xsd:documentation>
-                        </xsd:annotation>
-                    </xsd:element>
-                    <xsd:element name="coreCowl" minOccurs="0" type="nacelleCowlType">
-                        <xsd:annotation>
-                            <xsd:documentation>Core cowl</xsd:documentation>
-                        </xsd:annotation>
-                    </xsd:element>
-                    <xsd:element name="centerCowl" minOccurs="0" type="nacelleCenterCowlType">
-                        <xsd:annotation>
-                            <xsd:documentation>Center cowl</xsd:documentation>
-                        </xsd:annotation>
-                    </xsd:element>
-                </xsd:all>
+            <xsd:extension base="enginePolarNacelleGeometryType">
                 <xsd:attribute name="uID" use="required" type="xsd:ID">
                     <xsd:annotation>
                         <xsd:documentation>UID</xsd:documentation>
@@ -15777,6 +15909,57 @@ cpacs@dlr.de
         </xsd:complexContent>
     </xsd:complexType>
 
+    <xsd:complexType name="enginePolarNacelleGeometryType">
+        <xsd:annotation>
+            <xsd:appinfo>
+                <sd:schemaDoc>
+                    <ddue:summary>
+                        <ddue:para>Polar engine nacelle geometry</ddue:para>
+                    </ddue:summary>
+                    <ddue:remarks>
+                        <ddue:content>
+                            <ddue:para>The outer geometry is described by the following engine components:</ddue:para>
+                            <ddue:list class="bullet">
+                                <ddue:listItem>Fan cowl</ddue:listItem>
+                                <ddue:listItem>Core cowl</ddue:listItem>
+                                <ddue:listItem>Center cowl</ddue:listItem>
+                            </ddue:list>
+                            <ddue:para>All geometric values refer to the fan position.</ddue:para>
+                            <ddue:para>
+                                The common use case for this definition includes bypass engines.
+                                In the case of non-bypass engines, the core cowl should be omitted.
+                            </ddue:para>
+                            <ddue:mediaLink>
+                                <ddue:image xlink:href="nacelle"/>
+                            </ddue:mediaLink>
+                        </ddue:content>
+                    </ddue:remarks>
+                </sd:schemaDoc>
+            </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:complexContent>
+            <xsd:extension base="complexBaseType">
+                <xsd:all>
+                    <xsd:element name="fanCowl" type="nacelleCowlType">
+                        <xsd:annotation>
+                            <xsd:documentation>Fan cowl</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="coreCowl" minOccurs="0" type="nacelleCowlType">
+                        <xsd:annotation>
+                            <xsd:documentation>Core cowl</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="centerCowl" minOccurs="0" type="nacelleCenterCowlType">
+                        <xsd:annotation>
+                            <xsd:documentation>Center cowl</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                </xsd:all>
+            </xsd:extension>
+        </xsd:complexContent>
+    </xsd:complexType>
+
     <xsd:complexType name="enginePositionsType">
         <xsd:annotation>
             <xsd:appinfo>
@@ -15811,7 +15994,20 @@ cpacs@dlr.de
                         <ddue:para>Engine position</ddue:para>
                     </ddue:summary>
                     <ddue:remarks>
-                        <ddue:para>Data for a single engine</ddue:para>
+                        <ddue:content>
+                            <ddue:para>Data for a single engine installed at one place of the model.</ddue:para>
+                            <ddue:para>
+                                A nacelleSelection overrides the engine defaultNacelle, which overrides the direct nacelle element.
+                                If none of these is present, the position has no nacelle geometry.
+                                A nacelleUID must reference a definition owned by the engine identified by engineUID; cross-engine references are not permitted.
+                                External components such as landing gear reference the engine position UID, not a reusable nacelle definition.
+                            </ddue:para>
+                            <ddue:para>
+                                The transformation places the engine coordinate system relative to parentUID, with its x-axis along the engine axis to the rear and its z-axis upwards.
+                                Polar nacelle geometry retains the fan-plane origin defined in engineGeometryType.
+                                Multi-section nacelle geometry uses the origin of the engine position, with sections following its x-axis and optional shape transformations relative to it.
+                            </ddue:para>
+                        </ddue:content>
                     </ddue:remarks>
                 </sd:schemaDoc>
             </xsd:appinfo>
@@ -15844,6 +16040,15 @@ cpacs@dlr.de
                     <xsd:element name="transformation" type="transformationType">
                         <xsd:annotation>
                             <xsd:documentation>Position and orientation</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="nacelleSelection" minOccurs="0" type="engineNacelleSelectionType">
+                        <xsd:annotation>
+                            <xsd:documentation>
+                                Nacelle selection for this position.
+                                Overrides the engine defaultNacelle and the direct nacelle element.
+                                If absent, defaultNacelle and then the direct nacelle element are used.
+                            </xsd:documentation>
                         </xsd:annotation>
                     </xsd:element>
                 </xsd:all>
@@ -16022,7 +16227,15 @@ cpacs@dlr.de
                         <ddue:para>Engine</ddue:para>
                     </ddue:summary>
                     <ddue:remarks>
-                        <ddue:para>Engine data.</ddue:para>
+                        <ddue:content>
+                            <ddue:para>Engine data.</ddue:para>
+                            <ddue:para>
+                                Nacelle definitions owned by this engine may be instantiated by its positions.
+                                A position selection overrides the defaultNacelle, which in turn overrides the direct nacelle element.
+                                If neither is present, the position has no nacelle geometry.
+                                References to nacelle definitions are restricted to the same engine.
+                            </ddue:para>
+                        </ddue:content>
                     </ddue:remarks>
                 </sd:schemaDoc>
             </xsd:appinfo>
@@ -16053,7 +16266,25 @@ cpacs@dlr.de
                     </xsd:element>
                     <xsd:element name="nacelle" minOccurs="0" type="engineNacelleType">
                         <xsd:annotation>
-                            <xsd:documentation>Nacelle</xsd:documentation>
+                            <xsd:documentation>
+                                Direct polar nacelle geometry. Used when no defaultNacelle is specified.
+                            </xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="nacelles" minOccurs="0" type="engineNacellesType">
+                        <xsd:annotation>
+                            <xsd:documentation>
+                                Reusable nacelle definitions owned by this engine.
+                                This collection does not implicitly select a default.
+                            </xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="defaultNacelle" minOccurs="0" type="engineNacelleSelectionType">
+                        <xsd:annotation>
+                            <xsd:documentation>
+                                Default nacelle for positions without a nacelleSelection.
+                                Takes precedence over the direct nacelle element.
+                            </xsd:documentation>
                         </xsd:annotation>
                     </xsd:element>
                     <xsd:element name="global" minOccurs="0" type="engineGlobalType">
@@ -30164,7 +30395,7 @@ The fuel tank volume type should also be used for the wing fuel tank.</xsd:docum
                     <ddue:remarks>
                         <ddue:content>
                             <ddue:para>A multi-segment shape is generated as a solid loft based on the provided sections and segments.
-                                The sections define the profile stations, while the segments define their connectivity and guide curves.
+                                The sections define the profile stations, optionally placed by positionings, while the segments define their connectivity and guide curves.
                             </ddue:para>
                         </ddue:content>
                     </ddue:remarks>
@@ -30177,6 +30408,11 @@ The fuel tank volume type should also be used for the wing fuel tank.</xsd:docum
                     <xsd:element name="sections" type="fuselageSectionsType">
                         <xsd:annotation>
                             <xsd:documentation>Sections</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                    <xsd:element name="positionings" minOccurs="0" type="positioningsType">
+                        <xsd:annotation>
+                            <xsd:documentation>Positionings of the sections</xsd:documentation>
                         </xsd:annotation>
                     </xsd:element>
                     <xsd:element name="segments" type="fuselageSegmentsType">
@@ -33130,10 +33366,13 @@ The fuel tank volume type should also be used for the wing fuel tank.</xsd:docum
             <xsd:appinfo>
                 <sd:schemaDoc>
                     <ddue:summary>
-                        <ddue:para>Positionings of the wing.</ddue:para>
+                        <ddue:para>Positionings of the sections of a component</ddue:para>
                     </ddue:summary>
                     <ddue:remarks>
-                        <ddue:para>The positionings of the wing sections.</ddue:para>
+                        <ddue:para>
+                            Translations of the sections of a wing, fuselage, duct, engine pylon or multi-segment shape, each given by a length, a sweep angle and a dihedral angle (<ddue:codeInline>positioningType</ddue:codeInline>).
+                            A section without positioning is not translated.
+                        </ddue:para>
                     </ddue:remarks>
                 </sd:schemaDoc>
             </xsd:appinfo>

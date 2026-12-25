@@ -30,33 +30,27 @@
 namespace tigl
 {
 class CTiglUIDManager;
+class CCPACSEngine;
 
 namespace generated
 {
-    class CPACSEngine;
-
     // This class is used in:
     // CPACSEngine
 
     /// @brief Engine nacelle
     /// 
-    /// The engine nacelle is part of an engine.
-    /// It allows to define the outer geometry of the following engine components:
-    /// Fan cowl Core cowl Center cowl All geometric values refer to the fan position.
-    /// The common use case for this definition includes bypass engines.
-    /// In the case of non-bypass engines, the core cowl should be omitted.
-    /// @see nacelle
+    /// Polar engine nacelle geometry with a UID.
     /// 
     class CPACSEngineNacelle : public CTiglReqUIDObject
     {
     public:
-        TIGL_EXPORT CPACSEngineNacelle(CPACSEngine* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSEngineNacelle(CCPACSEngine* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSEngineNacelle();
 
-        TIGL_EXPORT CPACSEngine* GetParent();
+        TIGL_EXPORT CCPACSEngine* GetParent();
 
-        TIGL_EXPORT const CPACSEngine* GetParent() const;
+        TIGL_EXPORT const CCPACSEngine* GetParent() const;
 
         TIGL_EXPORT virtual CTiglUIDObject* GetNextUIDParent();
         TIGL_EXPORT virtual const CTiglUIDObject* GetNextUIDParent() const;
@@ -67,9 +61,6 @@ namespace generated
         TIGL_EXPORT virtual void ReadCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath);
         TIGL_EXPORT virtual void WriteCPACS(const TixiDocumentHandle& tixiHandle, const std::string& xpath) const;
 
-        TIGL_EXPORT virtual const std::string& GetUID() const;
-        TIGL_EXPORT virtual void SetUID(const std::string& value);
-
         TIGL_EXPORT virtual const CCPACSNacelleCowl& GetFanCowl() const;
         TIGL_EXPORT virtual CCPACSNacelleCowl& GetFanCowl();
 
@@ -79,6 +70,9 @@ namespace generated
         TIGL_EXPORT virtual const boost::optional<CCPACSNacelleCenterCowl>& GetCenterCowl() const;
         TIGL_EXPORT virtual boost::optional<CCPACSNacelleCenterCowl>& GetCenterCowl();
 
+        TIGL_EXPORT virtual const std::string& GetUID() const;
+        TIGL_EXPORT virtual void SetUID(const std::string& value);
+
         TIGL_EXPORT virtual CCPACSNacelleCowl& GetCoreCowl(CreateIfNotExistsTag);
         TIGL_EXPORT virtual void RemoveCoreCowl();
 
@@ -86,12 +80,9 @@ namespace generated
         TIGL_EXPORT virtual void RemoveCenterCowl();
 
     protected:
-        CPACSEngine* m_parent;
+        CCPACSEngine* m_parent;
 
         CTiglUIDManager* m_uidMgr;
-
-        /// UID
-        std::string                              m_uID;
 
         /// Fan cowl
         CCPACSNacelleCowl                        m_fanCowl;
@@ -101,6 +92,9 @@ namespace generated
 
         /// Center cowl
         boost::optional<CCPACSNacelleCenterCowl> m_centerCowl;
+
+        /// UID
+        std::string                              m_uID;
 
     private:
         CPACSEngineNacelle(const CPACSEngineNacelle&) = delete;
@@ -113,5 +107,4 @@ namespace generated
 
 // Aliases in tigl namespace
 using CCPACSEngineNacelle = generated::CPACSEngineNacelle;
-using CCPACSEngine = generated::CPACSEngine;
 } // namespace tigl

@@ -24,7 +24,9 @@
 #include <CCPACSRotationCurve.h>
 #include <string>
 #include <tixi.h>
+#include <typeinfo>
 #include "CreateIfNotExists.h"
+#include "CTiglError.h"
 #include "CTiglUIDObject.h"
 #include "tigl_internal.h"
 
@@ -35,9 +37,11 @@ class CTiglUIDManager;
 namespace generated
 {
     class CPACSEngineNacelle;
+    class CPACSEnginePolarNacelleGeometry;
 
     // This class is used in:
     // CPACSEngineNacelle
+    // CPACSEnginePolarNacelleGeometry
 
     /// @brief Nacelle cowl
     /// 
@@ -49,12 +53,35 @@ namespace generated
     {
     public:
         TIGL_EXPORT CPACSNacelleCowl(CPACSEngineNacelle* parent, CTiglUIDManager* uidMgr);
+        TIGL_EXPORT CPACSNacelleCowl(CPACSEnginePolarNacelleGeometry* parent, CTiglUIDManager* uidMgr);
 
         TIGL_EXPORT virtual ~CPACSNacelleCowl();
 
-        TIGL_EXPORT CPACSEngineNacelle* GetParent();
+        template<typename P>
+        bool IsParent() const
+        {
+            return m_parentType != NULL && *m_parentType == typeid(P);
+        }
 
-        TIGL_EXPORT const CPACSEngineNacelle* GetParent() const;
+        template<typename P>
+        P* GetParent()
+        {
+            static_assert(std::is_same<P, CPACSEngineNacelle>::value || std::is_same<P, CPACSEnginePolarNacelleGeometry>::value, "template argument for P is not a parent class of CPACSNacelleCowl");
+            if (!IsParent<P>()) {
+                throw CTiglError("bad parent");
+            }
+            return static_cast<P*>(m_parent);
+        }
+
+        template<typename P>
+        const P* GetParent() const
+        {
+            static_assert(std::is_same<P, CPACSEngineNacelle>::value || std::is_same<P, CPACSEnginePolarNacelleGeometry>::value, "template argument for P is not a parent class of CPACSNacelleCowl");
+            if (!IsParent<P>()) {
+                throw CTiglError("bad parent");
+            }
+            return static_cast<P*>(m_parent);
+        }
 
         TIGL_EXPORT virtual CTiglUIDObject* GetNextUIDParent();
         TIGL_EXPORT virtual const CTiglUIDObject* GetNextUIDParent() const;
@@ -81,7 +108,8 @@ namespace generated
         TIGL_EXPORT virtual void RemoveGuideCurves();
 
     protected:
-        CPACSEngineNacelle* m_parent;
+        void* m_parent;
+        const std::type_info* m_parentType;
 
         CTiglUIDManager* m_uidMgr;
 
@@ -110,4 +138,5 @@ namespace generated
 
 // Aliases in tigl namespace
 using CCPACSEngineNacelle = generated::CPACSEngineNacelle;
+using CCPACSEnginePolarNacelleGeometry = generated::CPACSEnginePolarNacelleGeometry;
 } // namespace tigl

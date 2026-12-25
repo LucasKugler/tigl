@@ -16,7 +16,7 @@
 // limitations under the License.
 
 #include <cassert>
-#include "CPACSEngine.h"
+#include <CCPACSEngine.h>
 #include "CPACSEngines.h"
 #include "CPACSVehicles.h"
 #include "CTiglError.h"
@@ -86,7 +86,7 @@ namespace generated
     {
         // read element engine
         if (tixi::TixiCheckElement(tixiHandle, xpath + "/engine")) {
-            tixi::TixiReadElements(tixiHandle, xpath + "/engine", m_engines, 1, tixi::xsdUnbounded, this, m_uidMgr);
+            tixi::TixiReadElements(tixiHandle, xpath + "/engine", m_engines, 1, tixi::xsdUnbounded, reinterpret_cast<CCPACSEngines*>(this), m_uidMgr);
         }
 
     }
@@ -98,12 +98,12 @@ namespace generated
 
     }
 
-    const std::vector<std::unique_ptr<CPACSEngine>>& CPACSEngines::GetEngines() const
+    const std::vector<std::unique_ptr<CCPACSEngine>>& CPACSEngines::GetEngines() const
     {
         return m_engines;
     }
 
-    std::vector<std::unique_ptr<CPACSEngine>>& CPACSEngines::GetEngines()
+    std::vector<std::unique_ptr<CCPACSEngine>>& CPACSEngines::GetEngines()
     {
         return m_engines;
     }
@@ -124,25 +124,25 @@ namespace generated
         throw CTiglError("Invalid UID in CPACSEngines::GetEngineIndex", TIGL_UID_ERROR);
     }
 
-    CPACSEngine& CPACSEngines::GetEngine(size_t index)
+    CCPACSEngine& CPACSEngines::GetEngine(size_t index)
     {
         if (index < 1 || index > GetEngineCount()) {
-            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CPACSEngine>>::GetEngine", TIGL_INDEX_ERROR);
+            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CCPACSEngine>>::GetEngine", TIGL_INDEX_ERROR);
         }
         index--;
         return *m_engines[index];
     }
 
-    const CPACSEngine& CPACSEngines::GetEngine(size_t index) const
+    const CCPACSEngine& CPACSEngines::GetEngine(size_t index) const
     {
         if (index < 1 || index > GetEngineCount()) {
-            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CPACSEngine>>::GetEngine", TIGL_INDEX_ERROR);
+            throw CTiglError("Invalid index in std::vector<std::unique_ptr<CCPACSEngine>>::GetEngine", TIGL_INDEX_ERROR);
         }
         index--;
         return *m_engines[index];
     }
 
-    CPACSEngine& CPACSEngines::GetEngine(const std::string& UID)
+    CCPACSEngine& CPACSEngines::GetEngine(const std::string& UID)
     {
         for (auto& elem : m_engines ) {
             if (elem->GetUID() == UID)
@@ -151,7 +151,7 @@ namespace generated
             throw CTiglError("Invalid UID in CPACSEngines::GetEngine. \""+ UID + "\" not found in CPACS file!" , TIGL_UID_ERROR);
     }
 
-    const CPACSEngine& CPACSEngines::GetEngine(const std::string& UID) const
+    const CCPACSEngine& CPACSEngines::GetEngine(const std::string& UID) const
     {
         for (auto& elem : m_engines ) {
             if (elem->GetUID() == UID)
@@ -161,13 +161,13 @@ namespace generated
     }
 
 
-    CPACSEngine& CPACSEngines::AddEngine()
+    CCPACSEngine& CPACSEngines::AddEngine()
     {
-        m_engines.push_back(std::make_unique<CPACSEngine>(this, m_uidMgr));
+        m_engines.push_back(std::make_unique<CCPACSEngine>(reinterpret_cast<CCPACSEngines*>(this), m_uidMgr));
         return *m_engines.back();
     }
 
-    void CPACSEngines::RemoveEngine(CPACSEngine& ref)
+    void CPACSEngines::RemoveEngine(CCPACSEngine& ref)
     {
         for (std::size_t i = 0; i < m_engines.size(); i++) {
             if (m_engines[i].get() == &ref) {

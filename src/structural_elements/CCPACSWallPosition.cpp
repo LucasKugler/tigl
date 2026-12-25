@@ -30,38 +30,6 @@
 #include "Bnd_Box.hxx"
 #include "BRepBndLib.hxx"
 #include "gp_Lin.hxx"
-#include "IntCurvesFace_ShapeIntersector.hxx"
-#include "Debugging.h"
-#include <BRepBuilderAPI_MakeEdge.hxx>
-
-namespace
-{
-
-// Computes the intersection point of a shape with a line
-gp_Pnt GetIntersectionPoint(const TopoDS_Shape& shape, gp_Pnt basePoint, gp_Vec xDir, double bboxSize)
-{
-    gp_Pnt xyPoint = basePoint;
-    gp_Lin xLine(xyPoint, xDir.XYZ());
-    IntCurvesFace_ShapeIntersector intersector;
-    intersector.Load(shape, 1e-5);
-    // ToDo: not sure if I interpret PInf and PSup correctly:
-    intersector.Perform(xLine, -bboxSize, bboxSize);
-    int NbPnt = intersector.NbPnt();
-    if (NbPnt == 1) {
-        return intersector.Pnt(1);
-    }
-    else {
-        DEBUG_SCOPE(onError);
-        onError.addShape(shape, "shape");
-        onError.addShape(BRepBuilderAPI_MakeEdge(xLine, -bboxSize, bboxSize), "line");
-
-        throw tigl::CTiglError("Number of intersection points in GetIntersectionPoint is not 1. Instead it is " +
-                               tigl::std_to_string(NbPnt));
-    }
-}
-
-} // namespace
-
 namespace tigl
 {
 
@@ -132,7 +100,8 @@ void CCPACSWallPosition::CalcBasePointAndShape() const
         }
         // Compute the base point by intersecting the shape with the line
         gp_Vec xDirGlobal = transformationMatrix.Transform(gp_Vec(1., 0., 0.));
-        basePointTmp      = GetIntersectionPoint(*_shape, basePointTmp, xDirGlobal, bboxSize);
+        const gp_Lin xLine(basePointTmp, xDirGlobal.XYZ());
+        basePointTmp = GetUniqueLineShapeIntersection(*_shape, xLine, -bboxSize, bboxSize, 1.e-5);
     }
     _basePoint = basePointTmp;
     _isBuilt   = true;

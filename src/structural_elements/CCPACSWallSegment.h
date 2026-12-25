@@ -56,6 +56,8 @@ public:
 
     TIGL_EXPORT void SetPhi(const double& value) override;
     TIGL_EXPORT void SetDoubleSidedExtrusion(const boost::optional<bool>& value) override;
+    TIGL_EXPORT void SetFlushConnectionStart(const boost::optional<bool>& value) override;
+    TIGL_EXPORT void SetFlushConnectionEnd(const boost::optional<bool>& value) override;
 
 private:
     void InvalidateImpl(const boost::optional<std::string>& source) const override;

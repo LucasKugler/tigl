@@ -37,6 +37,9 @@
 
 #include <string.h>
 
+#include <functional>
+#include <set>
+
 // OpenCascade Stuff
 #include <AIS_Shape.hxx>
 #include <AIS_InteractiveContext.hxx>
@@ -1517,73 +1520,89 @@ void TIGLCreatorDocument::drawWingFlap(const QString& uid)
 
 void TIGLCreatorDocument::updateFlapTransform(const std::string& controlUID)
 {
-    tigl::CTiglUIDManager::TypedPtr obj = GetConfiguration().GetUIDManager().ResolveObject(controlUID);
-
-    gp_Trsf trsf;
-    IObjectList flaps;
-    IObjectList mflaps;
-
-    if (*obj.type == typeid(tigl::CCPACSTrailingEdgeDevice)) {
-        auto* controlSurfaceDevice = static_cast<tigl::CCPACSTrailingEdgeDevice*>(obj.ptr);
-        try {
-            trsf = controlSurfaceDevice->GetFlapTransform();
-
-            flaps =
-                app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID());
-            mflaps =
-                app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID()+":mirrored");
+    std::set<std::string> visited;
+    std::function<void(const std::string&)> update = [&](const std::string& controlUID) {
+        if (!visited.insert(controlUID).second) {
+            return;
         }
-        catch (...) {
-            displayError(QString("Error computing control surface device '%1'").arg(controlUID.c_str()),
-                         QString("Error"));
-        }
-    }
 
-    else if (*obj.type == typeid(tigl::CCPACSLeadingEdgeDevice)) {
-        auto* controlSurfaceDevice = static_cast<tigl::CCPACSLeadingEdgeDevice*>(obj.ptr);
-        try {
-            trsf = controlSurfaceDevice->GetFlapTransform();
+        tigl::CTiglUIDManager::TypedPtr obj = GetConfiguration().GetUIDManager().ResolveObject(controlUID);
 
-            flaps =
-                app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID());
-            mflaps =
-                app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID()+":mirrored");
-        }
-        catch (...) {
-            displayError(QString("Error computing control surface device '%1'").arg(controlUID.c_str()),
-            QString("Error"));
-        }
-    }
+        gp_Trsf trsf;
+        IObjectList flaps;
+        IObjectList mflaps;
+        const tigl::CCPACSTrailingEdgeDevice* trailingEdgeDevice = nullptr;
 
-    for (const auto& flap : flaps) {
-        app->getScene()->getContext()->SetLocation(flap, trsf);
-    }
+        if (*obj.type == typeid(tigl::CCPACSTrailingEdgeDevice)) {
+            auto* controlSurfaceDevice = static_cast<tigl::CCPACSTrailingEdgeDevice*>(obj.ptr);
+            trailingEdgeDevice = controlSurfaceDevice;
+            try {
+                trsf = controlSurfaceDevice->GetFlapTransform();
 
-    for (const auto& mflap : mflaps) {
-        // apply mirroring on transformed flap 
-        tigl::ITiglGeometricComponent& component = GetConfiguration().GetUIDManager().GetGeometricComponent(controlUID);
-        auto* geometricComp = dynamic_cast<tigl::CTiglAbstractGeometricComponent*>(&component);
-        if (geometricComp) {
-            TiglSymmetryAxis sym = geometricComp->GetSymmetryAxis();
-            if (sym != TIGL_NO_SYMMETRY) {
-                gp_Trsf mirror_trsf;
-                tigl::CTiglTransformation trafo(trsf);
-                if (sym == TIGL_X_Z_PLANE) {
-                    mirror_trsf.SetMirror(gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0, 1, 0)));
-                }
-                else if (sym == TIGL_X_Y_PLANE) {
-                    mirror_trsf.SetMirror(gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1)));
-                }
-                else if (sym == TIGL_Y_Z_PLANE) {
-                    mirror_trsf.SetMirror(gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(1, 0, 0)));
-                }
-
-                app->getScene()->getContext()->SetLocation(mflap, mirror_trsf * trsf);
-                
+                flaps =
+                    app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID());
+                mflaps =
+                    app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID()+":mirrored");
+            }
+            catch (...) {
+                displayError(QString("Error computing control surface device '%1'").arg(controlUID.c_str()),
+                             QString("Error"));
             }
         }
-    }
 
+        else if (*obj.type == typeid(tigl::CCPACSLeadingEdgeDevice)) {
+            auto* controlSurfaceDevice = static_cast<tigl::CCPACSLeadingEdgeDevice*>(obj.ptr);
+            try {
+                trsf = controlSurfaceDevice->GetFlapTransform();
+
+                flaps =
+                    app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID());
+                mflaps =
+                    app->getScene()->GetShapeManager().GetIObjectsFromShapeName(controlSurfaceDevice->GetUID()+":mirrored");
+            }
+            catch (...) {
+                displayError(QString("Error computing control surface device '%1'").arg(controlUID.c_str()),
+                QString("Error"));
+            }
+        }
+
+        for (const auto& flap : flaps) {
+            app->getScene()->getContext()->SetLocation(flap, trsf);
+        }
+
+        for (const auto& mflap : mflaps) {
+            // apply mirroring on transformed flap
+            tigl::ITiglGeometricComponent& component = GetConfiguration().GetUIDManager().GetGeometricComponent(controlUID);
+            auto* geometricComp = dynamic_cast<tigl::CTiglAbstractGeometricComponent*>(&component);
+            if (geometricComp) {
+                TiglSymmetryAxis sym = geometricComp->GetSymmetryAxis();
+                if (sym != TIGL_NO_SYMMETRY) {
+                    gp_Trsf mirror_trsf;
+                    tigl::CTiglTransformation trafo(trsf);
+                    if (sym == TIGL_X_Z_PLANE) {
+                        mirror_trsf.SetMirror(gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0, 1, 0)));
+                    }
+                    else if (sym == TIGL_X_Y_PLANE) {
+                        mirror_trsf.SetMirror(gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1)));
+                    }
+                    else if (sym == TIGL_Y_Z_PLANE) {
+                        mirror_trsf.SetMirror(gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(1, 0, 0)));
+                    }
+
+                    app->getScene()->getContext()->SetLocation(mflap, mirror_trsf * trsf);
+
+                }
+            }
+        }
+
+        if (trailingEdgeDevice) {
+            for (const auto* child : trailingEdgeDevice->GetChildDevices()) {
+                update(child->GetUID());
+            }
+        }
+    };
+
+    update(controlUID);
     app->getViewer()->update();
 }
 

@@ -42,6 +42,7 @@ Changes since last release
 - Fixes
 
   - Allow negative and greater-than-one `hingeRelHeight` values for control surfaces, so hinge points can lie outside the parent airfoil ([#1267](https://github.com/DLR-SC/tigl/issues/1267)).
+  - Support nested trailing-edge devices: child cut-outs are removed from their parent device and parent deflections are propagated to all descendants in TiGL and TiGLCreator ([#1242](https://github.com/DLR-SC/tigl/issues/1242)).
   - Fix control surface deflections on rotated wings. `hingeLineRotation` is now always a right-handed rotation around the hinge line (inner to outer hinge point), as defined by CPACS. This reverses the deflection of devices whose hinge line points in -y direction, e.g. on wings rotated or bent beyond 90°. Hinge lines without a y-component no longer produce invalid (NaN) geometry ([#1497](https://github.com/DLR-SC/tigl/issues/1497)).
   - Fixes for leading edge devices ([#1490](https://github.com/DLR-SC/tigl/issues/1490)):
     - Support leading edge device borders that define neither `innerShape`, `leadingEdgeShape` nor `airfoil` (all optional in CPACS). Such a device now gets a straight, blunt trailing edge instead of raising an error. If `xsiTEUpper` and `xsiTELower` differ, the trailing edge is inclined accordingly.
